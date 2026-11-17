@@ -1,0 +1,55 @@
+{
+ "_doc": "CHG-ESTACK-E-OS-ALERT-LISTENER-001 — lot E: the alert log, the listener and the host read through SQL with the existing diagnostic user. Only codes (ORA-/TNS-), counts, closed-list names and numbers leave the database: never message text, addresses, ports, hosts or service names. When the SQL route cannot see what is needed (version, privilege, an ADR home outside the instance's diagnostic_dest), the human route asks the DBA to run a certified OS script (config/os-scripts.json, docs/E_OS_ALERT_LISTENER.md).",
+ "lot_id": "E",
+ "fixture_target": "fixture-cdb-root-19c",
+ "collectors": [
+  {
+   "collector_id": "Q-ORA-ALERTLOG-SUMMARY-001",
+   "domain": "oracle",
+   "title": "Alert log of the last 7 days read through SQL: occurrences per ORA- code in 24 h and 7 days, hours since the last one, and an ALL row with the total volume (no message text)",
+   "row_limit": 200,
+   "fields": [
+    "error_code",
+    "messages_24h",
+    "messages_7d",
+    "hours_since_last",
+    "adr_homes"
+   ]
+  },
+  {
+   "collector_id": "Q-NET-LISTENER-LOG-SUMMARY-001",
+   "domain": "network",
+   "title": "Listener log of the last 7 days read through SQL: occurrences per TNS- code in 24 h and 7 days, hours since the last one, and an ALL row with the total volume (no client address, host or message text)",
+   "row_limit": 200,
+   "fields": [
+    "error_code",
+    "messages_24h",
+    "messages_7d",
+    "hours_since_last",
+    "adr_homes"
+   ]
+  },
+  {
+   "collector_id": "Q-NET-LISTENER-NETWORK-001",
+   "domain": "network",
+   "title": "Instance registration in the listeners: entries per type (local, remote, service) and protocol (TCP, TCPS, IPC), no addresses, ports or names",
+   "row_limit": 50,
+   "fields": [
+    "listener_type",
+    "protocol",
+    "entries"
+   ]
+  },
+  {
+   "collector_id": "Q-OS-OSSTAT-001",
+   "domain": "os",
+   "title": "Host seen by the instance (V$OSSTAT, closed list): CPUs, physical and free memory, swap, load and cumulative CPU times since startup",
+   "row_limit": 30,
+   "fields": [
+    "stat_name",
+    "stat_value",
+    "cumulative"
+   ]
+  }
+ ]
+}

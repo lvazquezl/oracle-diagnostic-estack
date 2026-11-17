@@ -7,5 +7,8 @@ Flow (READ-ONLY, HUMAN EXECUTION ONLY):
   3. `ingest`   — local parsing + per-column classification (KEEP/MASK/HASH/TOKENIZE/DROP) + secret detection; the raw
                   CSV stays in evidence/raw (never read by the model); sanitized evidence goes to evidence/sanitized
                   with provenance HUMAN_REPORTED (confidence ceiling PROBABLE_CAUSE, policies/field-validation-policy.md).
+CHG-ESTACK-E-OS-ALERT-LISTENER-001: `request --os-collector` does the same with a certified READ-ONLY OS script
+(human_evidence/os_scripts.py, config/os-scripts.json) for what SQL cannot see; `ingest` sanitizes its CSV against the
+gateway's semantic_os collector spec.
 Stdlib only.
 """

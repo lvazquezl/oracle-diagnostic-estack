@@ -17,7 +17,9 @@ TARGET="12.1"
 # ese mínimo real. Con el comparador 2-tier anterior (vernum, ignoraba patch level) esto pasaba
 # desapercibido -- descubierto al migrar a scripts/lib/version.sh (patch-level-aware), PHASE 6 —
 # VERSION RESOLVER CONSOLIDATION FINALIZATION. Comportamiento nuevo correcto, no una regresión.
-EXPECTED_UNSUPPORTED="Q-CDB-PDB-SAVED-STATE-001 Q-CDB-LOCKDOWN-001 Q-DICT-VERIFY-001 Q-DICT-VERIFY-002 Q-DICT-VERIFY-003 Q-DICT-VERIFY-004 Q-DICT-VERIFY-005 Q-DICT-VERIFY-006 Q-DICT-VERIFY-007"
+EXPECTED_UNSUPPORTED="Q-CDB-PDB-SAVED-STATE-001 Q-CDB-LOCKDOWN-001 Q-DICT-VERIFY-001 Q-DICT-VERIFY-002 Q-DICT-VERIFY-003 Q-DICT-VERIFY-004 Q-DICT-VERIFY-005 Q-DICT-VERIFY-006 Q-DICT-VERIFY-007 Q-ORA-ALERTLOG-SUMMARY-001 Q-NET-LISTENER-LOG-SUMMARY-001"
+# CHG-ESTACK-E-OS-ALERT-LISTENER-001: V$DIAG_ALERT_EXT está documentada desde 12.2 y V$LISTENER_NETWORK desde 11.2; antes, el
+# respaldo es el script de SO certificado (os.get_alert_log_error_summary, os.get_listener_status).
 # CHG-ESTACK-ORA19C-LAB-006: Q-DICT-VERIFY-00N se generan desde views.yaml SÓLO para 19c (la lista embebida
 # depende de la versión); otra versión requiere su propia variante generada (CHG-REQ-LAB-MULTIVERSION).
 

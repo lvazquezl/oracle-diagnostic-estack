@@ -105,6 +105,21 @@ Las filas que superan `max_rows` de la query (tope 5000) se truncan y se declara
 - **Un secreto con forma de identificador** (snake_case de sólo letras) dentro de una columna `KEEP` no se detecta por forma. Lo mitigan dos cosas: las columnas con nombre sensible siempre se descartan, y las de texto libre se tokenizan.
 - El CSV debe venir de SQL*Plus con `MARKUP CSV` (12.2+). En 11g, el DBA exporta con otra herramienta a CSV con encabezado.
 
+## Scripts de SO (lote E)
+
+`CHG-ESTACK-E-OS-ALERT-LISTENER-001`. Para lo que SQL no ve (HugePages, límites de procesos, sincronización de hora, estado del listener, alert log en 11g/12.1), la misma ruta entrega un **script de SO certificado** en lugar de SQL:
+
+```
+python -m human_evidence request --os-collector os.get_memory_summary --platform linux --target <alias> --scope ANA-...
+python -m human_evidence ingest --request ER-... --file evidence/inbox/ER-....csv --reporter REV-DBA01
+```
+
+- El script sale de `collectors/os_scripts/` tal cual, ligado a su SHA-256 en `config/os-scripts.json`, que también dice con qué usuario correrlo (nunca root).
+- El DBA lo ejecuta en el host (`bash ER-....sh > ER-....csv`, o `powershell -NoProfile -ExecutionPolicy Bypass -File ER-....ps1 > ER-....csv`) y copia el CSV a la ruta indicada.
+- `ingest` sanea contra el spec del collector `semantic_os` del gateway: solo valores con la forma y el rango de su campo.
+
+Detalle, guard y catálogo de scripts en [E_OS_ALERT_LISTENER.md](E_OS_ALERT_LISTENER.md#scripts-de-so).
+
 ## Registro del cambio
 
 | Fase | Resultado |

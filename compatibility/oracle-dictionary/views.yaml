@@ -1789,3 +1789,27 @@ views:
       onepass_executions: {min_version: all}
       multipasses_executions: {min_version: all}
     notes: "CHG-ESTACK-C-NEW-QUERIES-001: Q-PERF-WORKAREA-001."
+
+  V$DIAG_ALERT_EXT:
+    min_version: "12.2"
+    columns:
+      originating_timestamp: {min_version: "12.2"}
+      component_id: {min_version: "12.2"}
+      message_text: {min_version: "12.2"}
+      adr_home: {min_version: "12.2"}
+    notes: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: Q-ORA-ALERTLOG-SUMMARY-001 y Q-NET-LISTENER-LOG-SUMMARY-001. Documentada desde 12.2; MESSAGE_TEXT sólo se usa dentro de la base para extraer el código ORA-/TNS-, nunca se selecciona."
+
+  V$LISTENER_NETWORK:
+    min_version: "11.2"
+    columns:
+      type: {min_version: "11.2"}
+      value: {min_version: "11.2"}
+    notes: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: Q-NET-LISTENER-NETWORK-001. VALUE sólo se usa dentro de la base para clasificar el protocolo, nunca se selecciona."
+
+  V$OSSTAT:
+    min_version: all
+    columns:
+      stat_name: {min_version: all}
+      value: {min_version: all}
+      cumulative: {min_version: all}
+    notes: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: Q-OS-OSSTAT-001. Las estadísticas disponibles dependen de la plataforma."

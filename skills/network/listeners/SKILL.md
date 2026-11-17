@@ -32,7 +32,9 @@ Ninguno.
 
 # Optional evidence
 
-Ninguna.
+- `Q-NET-LISTENER-NETWORK-001` (11.2+, `CHG-ESTACK-E-OS-ALERT-LISTENER-001`): cómo se registra la instancia (local, remoto, servicios) y con qué protocolo (TCP, TCPS, IPC), sin direcciones ni nombres. `TCPS` en 0 es dato de seguridad de transporte.
+- `Q-NET-LISTENER-LOG-SUMMARY-001` (12.2+): errores `TNS-` del log del listener en 7 días. Con Grid Infrastructure el ADR del listener suele estar fuera del `diagnostic_dest` de la instancia: `ALL` en 0 es "no visible por SQL", nunca "sin errores".
+- Ruta humana (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): en un target real el gateway no ejecuta comandos de SO; si el dato hace falta, el orquestador pide al DBA el script certificado `os.get_listener_status` (`python -m human_evidence request --os-collector os.get_listener_status --platform linux|windows --target <alias> --scope <id>`), y la evidencia `EVD-HR-*` llega como `HUMAN_REPORTED` (techo `PROBABLE_CAUSE`). Ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md). Cuenta servicios y endpoints del listener por defecto; corre como el dueño del listener.
 
 # Read-only operations
 

@@ -61,6 +61,7 @@ directamente por el usuario sin esa validación, `# 12` del prompt de hardening)
   cuando aplique — ver `os/cgroups`)
 - collector `get_unit_cgroup_path` (resuelve `unit_cgroup_path_token` para la deduplicación
   `TasksMax`/`pids.max` — ver "PID controller canonical model" abajo)
+- Ruta humana (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): en un target real el gateway no ejecuta comandos de SO; si el dato hace falta, el orquestador pide al DBA el script certificado `os.get_process_limits` (`python -m human_evidence request --os-collector os.get_process_limits --platform linux|windows --target <alias> --scope <id>`), y la evidencia `EVD-HR-*` llega como `HUMAN_REPORTED` (techo `PROBABLE_CAUSE`). Ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md). Lee el límite efectivo `Max processes` del `ora_pmon_` más antiguo y, si es ilimitado, `pids.max` de su cgroup. No aplica en Windows.
 
 # Read-only operations
 

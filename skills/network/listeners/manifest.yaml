@@ -1,7 +1,7 @@
 name: listeners
 display_name: "Listener Configuration & Status"
 id: network/listeners
-version: 1.0.0
+version: 1.1.0
 domain: network
 status: active
 supported_oracle_versions: [10g, 11g, 12c, 18c, 19c, 21c, 23ai]
@@ -12,7 +12,9 @@ database_role_scope: ANY
 license_requirements: none
 required_evidence:
   - collector_id: get_listener_configuration
-optional_evidence: []
+optional_evidence:
+  - query_id: Q-NET-LISTENER-NETWORK-001
+  - query_id: Q-NET-LISTENER-LOG-SUMMARY-001
 data_sensitivity: MEDIUM
 context_budget: LOW
 related_skills: [network/local-listener, network/remote-listener, network/service-registration, rac/gi-listeners]

@@ -1,7 +1,7 @@
 name: diagnostics
 display_name: "Basic Diagnostic State"
 id: oracle/diagnostics
-version: 1.0.0
+version: 1.1.0
 domain: oracle
 status: active
 
@@ -15,6 +15,7 @@ required_evidence:
   - query_id: Q-ORA-DIAGNOSTICS-ADR-001
 optional_evidence:
   - query_id: Q-ORA-DIAGNOSTICS-ALERTLOG-001
+  - query_id: Q-ORA-ALERTLOG-SUMMARY-001
 
 data_sensitivity: HIGH
 context_budget: MEDIUM

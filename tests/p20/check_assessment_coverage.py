@@ -52,7 +52,7 @@ AWR = {"id": "d", "label": "d", "collectors": ["Q-PERF-AWR-DBTIME-24H-001"]}
 
 @test
 def every_collector_in_the_model_exists_and_every_collector_but_the_dictionary_probes_has_a_domain():
-    used = {c for d in MODEL["domains"] for i in d["items"] for c in i["collectors"]}
+    used = {c for d in MODEL["domains"] for i in d["items"] for c in i["collectors"] + i.get("manual_fallback", [])}
     assert used <= set(COLLECTORS)
     unmapped = sorted(c for c in COLLECTORS if c not in used and not c.startswith("Q-DICT-VERIFY-"))
     assert unmapped == [], unmapped
@@ -89,7 +89,9 @@ def a_gap_is_never_hidden_as_a_policy_exclusion():
             if "excluded_by_policy" in i:
                 assert "gap" not in i and "lote E" not in i["excluded_by_policy"]["reason"], i["id"]
     gaps = {i["id"] for d in MODEL["domains"] for i in d["items"] if i.get("gap")}
-    assert {"D4", "H3", "K3", "NET3", "OS3", "S1"} <= gaps
+    assert {"K3", "NET4", "NET6", "S1"} <= gaps
+    # CHG-ESTACK-E-OS-ALERT-LISTENER-001: lot E closed these gaps with SQL collectors or a certified OS script
+    assert not {"D4", "H3", "NET3", "OS1", "OS2", "OS3", "OS4"} & gaps
 
 
 # --- model validation ------------------------------------------------------------------------------------------
@@ -107,6 +109,11 @@ def the_model_loader_refuses_malformed_items():
         (lambda m: m["domains"][0]["items"].append({"id": "x5", "label": "x", "collectors": ["Q-NOPE-001"]}), "unknown collectors"),
         (lambda m: m["exclusion_categories"]["DATA_CLASSIFICATION"].update(policy="policies/nope.md"), "missing policy"),
         (lambda m: m["domains"][1]["items"].append(dict(m["domains"][0]["items"][0])), "duplicate id"),
+        # CHG-ESTACK-E-OS-ALERT-LISTENER-001: a manual fallback is a semantic OS collector with a certified script
+        (lambda m: m["domains"][0]["items"].append({"id": "x6", "label": "x", "collectors": [], "manual_fallback": ["Q-ORA-UNDO-001"]}), "manual_fallback"),
+        (lambda m: m["domains"][0]["items"].append({"id": "x7", "label": "x", "collectors": [], "manual_fallback": ["os.get_nothing"]}), "manual_fallback"),
+        (lambda m: m["domains"][0]["items"].append({"id": "x8", "label": "x", "collectors": [], "manual_fallback": ["os.get_memory_summary"],
+                                                     "excluded_by_policy": {"category": "DATA_CLASSIFICATION", "reason": "r"}}), "policy exclusion"),
     ]:
         m = copy.deepcopy(MODEL)
         mutate(m)
@@ -159,6 +166,26 @@ def a_missing_item_says_why_and_how_and_failures_are_never_coverage():
     d = _one(_mini([OBT]), {"Q-ORA-UNDO-001": "DEGRADED"})          # truncated evidence is obtained, but flagged
     assert d["status"] == "COMPLETE" and d["items"][0]["degraded"] == ["Q-ORA-UNDO-001"]
     assert "unknown collector states" in _refused(lambda: _one(_mini([OBT]), {"Q-ORA-UNDO-001": "OK"}))
+
+
+@test
+def human_reported_evidence_counts_not_visible_does_not_and_a_missing_item_names_the_script_to_ask_for():
+    # CHG-ESTACK-E-OS-ALERT-LISTENER-001
+    mem = {"id": "m", "label": "m", "collectors": ["Q-OS-OSSTAT-001"], "manual_fallback": ["os.get_memory_summary"]}
+    d = _one(_mini([mem]), {"Q-OS-OSSTAT-001": "UNSUPPORTED", "os.get_memory_summary": "HUMAN_REPORTED"})
+    assert d["status"] == "COMPLETE" and d["items"][0]["human_reported"] == ["os.get_memory_summary"]
+    d = _one(_mini([mem]), {"Q-OS-OSSTAT-001": "UNSUPPORTED"})
+    assert d["status"] == "NOT_ASSESSED" and d["items"][0]["manual_request"] == [{"collector_id": "os.get_memory_summary", "platforms": ["linux", "windows"]}]
+    assert "os.get_memory_summary" in d["items"][0]["reason"]
+    alert = {"id": "a", "label": "a", "collectors": ["Q-ORA-ALERTLOG-SUMMARY-001"], "manual_fallback": ["os.get_alert_log_error_summary"]}
+    d = _one(_mini([alert]), {"Q-ORA-ALERTLOG-SUMMARY-001": "NOT_VISIBLE"})
+    assert d["items"][0]["status"] == "MISSING" and "no es visible" in d["items"][0]["reason"] and d["items"][0]["manual_request"]
+    d = _one(_mini([dict(OBT)]), {"Q-ORA-UNDO-001": "HUMAN_REPORTED"})          # the human SQL route counts too
+    assert d["status"] == "COMPLETE" and d["items"][0]["human_reported"] == ["Q-ORA-UNDO-001"]
+    lim = {"id": "l", "label": "l", "collectors": [], "manual_fallback": ["os.get_process_limits"]}
+    assert _one(_mini([lim]), {})["items"][0]["manual_request"] == [{"collector_id": "os.get_process_limits", "platforms": ["linux"]}]
+    md = cov.to_markdown({"domains": [_one(_mini([mem]), {"os.get_memory_summary": "HUMAN_REPORTED"})]})
+    assert "reportado por humano" in md
 
 
 @test

@@ -175,6 +175,8 @@ def ingest(request_id: str, csv_path: str, reporter: str) -> dict:
     if not os.path.exists(req_path):
         raise HumanEvidenceError("unknown request")
     req = json.load(open(req_path, encoding="utf-8"))
+    if req.get("kind", "sql") != "sql" or "query_id" not in req:
+        raise HumanEvidenceError("not a SQL request (OS script requests are ingested by human_evidence.os_scripts)")
     try:
         cert = sqlsource.resolve(_Q(req["query_id"]), _FAMILY_TO_VERSION[req["oracle_version"]])
     except sqlsource.SqlSourceError:
@@ -292,10 +294,14 @@ def ingest(request_id: str, csv_path: str, reporter: str) -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m human_evidence", description="Human-reported evidence for certified queries (read-only).")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("request", help="create an evidence request (certified SQL + SQL*Plus spool script)")
-    r.add_argument("--query", required=True)
+    r = sub.add_parser("request", help="create an evidence request (certified SQL + SQL*Plus spool script, or a certified OS script)")
+    what = r.add_mutually_exclusive_group(required=True)
+    what.add_argument("--query")
+    what.add_argument("--os-collector", help="semantic OS collector with a certified script (config/os-scripts.json), "
+                                             "e.g. os.get_memory_summary; CHG-ESTACK-E-OS-ALERT-LISTENER-001")
+    r.add_argument("--platform", choices=("linux", "windows"), help="host platform, with --os-collector")
     r.add_argument("--target", required=True)
-    r.add_argument("--version", required=True, help="Oracle family, e.g. 19c")
+    r.add_argument("--version", help="Oracle family, e.g. 19c (with --query)")
     r.add_argument("--scope", required=True, help="ANA-*/INC-*/SES-* (masking aliases are stable within a scope)")
     r.add_argument("--license-confirmed", action="append", default=[], metavar="KEY",
                    help="Oracle option confirmed as licensed for this target: diagnostics_pack, tuning_pack, active_data_guard...")
@@ -308,7 +314,18 @@ def main(argv=None):
     g.add_argument("--reporter", required=True, help="reviewer id of the person who ran the SQL, e.g. REV-DBA01")
     a = ap.parse_args(argv)
     try:
-        if a.cmd == "request":
+        if a.cmd == "request" and a.os_collector:
+            from . import os_scripts
+            if not a.platform or a.version or a.param or a.license_confirmed:
+                raise HumanEvidenceError("--os-collector takes --platform, --target and --scope only")
+            doc = os_scripts.make_request(a.os_collector, a.platform, a.target, a.scope)
+            ext = os_scripts.PLATFORMS[a.platform]
+            print(json.dumps({"request_id": doc["request_id"], "collector_id": doc["collector_id"], "platform": doc["platform"],
+                              "run_as": doc["run_as"], "script": os.path.join(REQUESTS, doc["request_id"] + ext),
+                              "run_command": doc["run_command"], "csv_file": doc["csv_file"]}, indent=2))
+        elif a.cmd == "request":
+            if not a.version or a.platform:
+                raise HumanEvidenceError("--query takes --version (and never --platform)")
             params = {}
             for item in a.param:
                 name, sep, value = item.partition("=")
@@ -320,7 +337,12 @@ def main(argv=None):
                               "parameters": doc["parameters"],
                               "sql_script": os.path.join(REQUESTS, doc["request_id"] + ".sql"), "csv_file": doc["csv_file"]}, indent=2))
         else:
-            doc = ingest(a.request, a.file, a.reporter)
+            req_path = os.path.join(REQUESTS, a.request + ".json") if _REQ_ID.match(a.request or "") else None
+            if req_path and os.path.exists(req_path) and json.load(open(req_path, encoding="utf-8")).get("kind") == "os_script":
+                from . import os_scripts
+                doc = os_scripts.ingest(a.request, a.file, a.reporter)
+            else:
+                doc = ingest(a.request, a.file, a.reporter)
             print(json.dumps({"evidence_id": doc["evidence_id"], "row_count": doc["row_count"],
                               "columns": {c["name"]: c["policy"] for c in doc["columns"]}, "limitations": doc["limitations"],
                               "sanitized_file": os.path.join(SANITIZED, doc["evidence_id"] + ".json")}, indent=2))

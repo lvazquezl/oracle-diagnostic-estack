@@ -1,0 +1,10 @@
+{
+  "fixture_note": "SYNTHETIC data — not observed from any real system (collector factory lot E)",
+  "rows": [
+    {
+      "stat_name": "NUM_CPUS",
+      "stat_value": 4,
+      "cumulative": "NO"
+    }
+  ]
+}

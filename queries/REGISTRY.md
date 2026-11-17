@@ -290,6 +290,10 @@ Todas con `status: active`, `execution_mode: READ_ONLY`, `tests:` referenciado a
 | `Q-ORA-SCHEDULER-STATE-001` | Inventario agregado de jobs del Scheduler y de DBMS_JOB por contenedor, tipo de dueño y estado: cantidad, jobs con fallas, máximo de fallas y peor antigüedad de la última ejecución — incluye deshabilitados y broken | 10g–23ai | todas | Standalone/RAC | ANY_CONTAINER | PRIMARY |
 | `Q-ORA-UNDO-STATS-001` | Estadísticas de UNDO de las últimas 24 h por contenedor: undo generado, consulta más larga, retención ajustada, ORA-01555, falta de espacio, robos de extents y reparto activo/no expirado/expirado del último intervalo | 10g–23ai | todas | Standalone/RAC | ANY_CONTAINER | PRIMARY |
 | `Q-ORA-TEMP-HWM-001` | Pico de uso de TEMP desde el arranque por contenedor y tablespace temporal: segmento de ordenamiento, uso actual, máximo usado, ordenamiento más grande, tamaño asignado y máximo con autoextend | 10g–23ai | todas | Standalone/RAC | ANY_CONTAINER | ANY |
+| `Q-ORA-ALERTLOG-SUMMARY-001` | Resumen del alert log en 7 días leído por SQL (`V$DIAG_ALERT_EXT`): conteo por código ORA- y fila ALL de volumen, sin el texto del mensaje | 12.2–23ai | todas | Standalone/RAC | ANY_CONTAINER | ANY |
+| `Q-NET-LISTENER-LOG-SUMMARY-001` | Resumen del log del listener en 7 días leído por SQL (`V$DIAG_ALERT_EXT`, tnslsnr): conteo por código TNS- y fila ALL de volumen, sin IP, host ni texto | 12.2–23ai | todas | Standalone/RAC | ANY_CONTAINER | ANY |
+| `Q-NET-LISTENER-NETWORK-001` | Registro de la instancia en los listeners: conteo por tipo (local, remoto, servicio) y protocolo (TCP, TCPS, IPC), sin direcciones ni nombres | 11.2–23ai | todas | Standalone/RAC | ANY_CONTAINER | ANY |
+| `Q-OS-OSSTAT-001` | Host visto por la instancia (`V$OSSTAT`, lista cerrada): CPUs, memoria física y libre, swap, carga y tiempos de CPU acumulados | 10g–23ai | todas | Standalone/RAC | ANY_CONTAINER | ANY |
 
 ## Oracle Core queries (Fase 2) — Cost, Risk & Sensitivity
 
@@ -330,6 +334,10 @@ Todas con `status: active`, `execution_mode: READ_ONLY`, `tests:` referenciado a
 | `Q-ORA-SCHEDULER-STATE-001` | `DBA_SCHEDULER_JOBS`, `DBA_JOBS`, `CDB_SCHEDULER_JOBS`, `CDB_JOBS`, `CDB_USERS` | R0 | LOW | 20 | 200 | LOW | none |
 | `Q-ORA-UNDO-STATS-001` | `V$UNDOSTAT`, `V$PARAMETER` | R0 | LOW | 15 | 64 | LOW | none |
 | `Q-ORA-TEMP-HWM-001` | `GV$SORT_SEGMENT`, `DBA_TABLESPACES`, `DBA_TEMP_FILES`, `CDB_TABLESPACES`, `CDB_TEMP_FILES` | R0 | LOW | 15 | 200 | LOW | none |
+| `Q-ORA-ALERTLOG-SUMMARY-001` | `V$DIAG_ALERT_EXT` | R0 | MEDIUM | 60 | 200 | LOW | none |
+| `Q-NET-LISTENER-LOG-SUMMARY-001` | `V$DIAG_ALERT_EXT` | R0 | MEDIUM | 60 | 200 | LOW | none |
+| `Q-NET-LISTENER-NETWORK-001` | `V$LISTENER_NETWORK` | R0 | LOW | 15 | 50 | LOW | none |
+| `Q-OS-OSSTAT-001` | `V$OSSTAT` | R0 | LOW | 10 | 30 | LOW | none |
 
 Todas con `status: active`, `execution_mode: READ_ONLY`, mismo set mínimo de tests que el resto del catálogo. Ninguna es `cost_class: BLOCKED`. Ninguna toca tablas de aplicación (`tests/test_no_application_table_access.sh`, `tests/test_application_data_blocked.sh`).
 

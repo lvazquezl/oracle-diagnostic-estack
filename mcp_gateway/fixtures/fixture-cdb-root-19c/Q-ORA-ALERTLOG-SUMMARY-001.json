@@ -1,0 +1,12 @@
+{
+  "fixture_note": "SYNTHETIC data — not observed from any real system (collector factory lot E)",
+  "rows": [
+    {
+      "error_code": "ORA-00060",
+      "messages_24h": 3,
+      "messages_7d": 12,
+      "hours_since_last": 12.5,
+      "adr_homes": 1
+    }
+  ]
+}

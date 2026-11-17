@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0.0",
- "description": "Modelo de cobertura por dominio del assessment (CHG-ESTACK-D-COMPLETE-WITHIN-POLICY-001). Ver docs/ASSESSMENT_COVERAGE_MODEL.md.",
+ "description": "Modelo de cobertura por dominio del assessment (CHG-ESTACK-D-COMPLETE-WITHIN-POLICY-001). Ver docs/ASSESSMENT_COVERAGE_MODEL.md. CHG-ESTACK-E-OS-ALERT-LISTENER-001: manual_fallback nombra los scripts de SO certificados (config/os-scripts.json) que se piden al DBA cuando SQL no alcanza.",
  "domain_states": [
   "COMPLETE",
   "COMPLETE_WITHIN_POLICY",
@@ -205,8 +205,9 @@
     {
      "id": "D4",
      "label": "CPU del host",
-     "collectors": [],
-     "gap": "Requiere el adaptador os_readonly (hoy CONTRACT_ONLY; lote E)"
+     "collectors": [
+      "Q-OS-OSSTAT-001"
+     ]
     }
    ]
   },
@@ -369,9 +370,12 @@
      "id": "H3",
      "label": "Deadlocks e historia de bloqueos (alert log)",
      "collectors": [
+      "Q-ORA-ALERTLOG-SUMMARY-001",
       "Q-ORA-DIAGNOSTICS-ALERTLOG-001"
      ],
-     "gap": "Requiere el adaptador oracle_diag_file (hoy CONTRACT_ONLY; lote E)"
+     "manual_fallback": [
+      "os.get_alert_log_error_summary"
+     ]
     }
    ]
   },
@@ -1004,6 +1008,16 @@
      "collectors": [
       "Q-ORA-DIAGNOSTICS-ADR-001"
      ]
+    },
+    {
+     "id": "W6",
+     "label": "Errores ORA- recientes del alert log",
+     "collectors": [
+      "Q-ORA-ALERTLOG-SUMMARY-001"
+     ],
+     "manual_fallback": [
+      "os.get_alert_log_error_summary"
+     ]
     }
    ]
   },
@@ -1114,15 +1128,32 @@
     },
     {
      "id": "NET3",
-     "label": "Listener y servicios registrados",
-     "collectors": [],
-     "gap": "Requiere el adaptador listener (hoy CONTRACT_ONLY; lote E)"
+     "label": "Registro de la instancia en los listeners",
+     "collectors": [
+      "Q-NET-LISTENER-NETWORK-001"
+     ]
     },
     {
      "id": "NET4",
      "label": "ACL de red",
      "collectors": [],
      "gap": "Sin collector certificado para DBA_HOST_ACES"
+    },
+    {
+     "id": "NET5",
+     "label": "Estado del listener",
+     "collectors": [],
+     "manual_fallback": [
+      "os.get_listener_status"
+     ]
+    },
+    {
+     "id": "NET6",
+     "label": "Errores TNS del log del listener",
+     "collectors": [
+      "Q-NET-LISTENER-LOG-SUMMARY-001"
+     ],
+     "gap": "Si el ADR del listener no está bajo el diagnostic_dest de la instancia (Grid Infrastructure), la vista no lo ve y no hay script de SO certificado para su log"
     }
    ]
   },
@@ -1133,30 +1164,47 @@
     {
      "id": "OS1",
      "label": "Límites de procesos del SO",
-     "collectors": [
+     "collectors": [],
+     "manual_fallback": [
       "os.get_process_limits"
-     ],
-     "gap": "Requiere el adaptador os_readonly (hoy CONTRACT_ONLY; lote E)"
+     ]
     },
     {
      "id": "OS2",
      "label": "Fallas de creación de procesos Oracle",
      "collectors": [
-      "os.get_oracle_process_summary"
+      "Q-ORA-ALERTLOG-SUMMARY-001"
      ],
-     "gap": "Requiere el adaptador os_readonly (hoy CONTRACT_ONLY; lote E)"
+     "manual_fallback": [
+      "os.get_oracle_process_summary",
+      "os.get_alert_log_error_summary"
+     ]
     },
     {
      "id": "OS3",
-     "label": "Memoria, HugePages y swap",
-     "collectors": [],
-     "gap": "Requiere el adaptador os_readonly (hoy CONTRACT_ONLY; lote E)"
+     "label": "Memoria y swap",
+     "collectors": [
+      "Q-OS-OSSTAT-001"
+     ],
+     "manual_fallback": [
+      "os.get_memory_summary"
+     ]
     },
     {
      "id": "OS4",
      "label": "Sincronización de hora",
      "collectors": [],
-     "gap": "Requiere el adaptador os_readonly (hoy CONTRACT_ONLY; lote E)"
+     "manual_fallback": [
+      "os.get_time_sync_status"
+     ]
+    },
+    {
+     "id": "OS5",
+     "label": "HugePages y THP",
+     "collectors": [],
+     "manual_fallback": [
+      "os.get_memory_summary"
+     ]
     }
    ]
   }

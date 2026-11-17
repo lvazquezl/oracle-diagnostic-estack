@@ -38,6 +38,8 @@ Target Profile publicado.
 # Optional evidence
 
 - `Q-ORA-DIAGNOSTICS-ALERTLOG-001` (extracto acotado de alert log reciente, sólo si el collector de archivo está certificado para esa plataforma; ver `collectors/README.md`)
+- `Q-ORA-ALERTLOG-SUMMARY-001` (12.2+, `CHG-ESTACK-E-OS-ALERT-LISTENER-001`): alert log de 7 días leído por SQL — conteo por código `ORA-` en 24 h y 7 días, horas desde el último y fila `ALL` de volumen. `ALL` en 0 significa "no visible por SQL", nunca "sin errores"; `adr_homes` mayor que 1 se declara como limitación (la vista mezcla otros ADR homes).
+- Ruta humana (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): en un target real el gateway no ejecuta comandos de SO; si el dato hace falta, el orquestador pide al DBA el script certificado `os.get_alert_log_error_summary` (`python -m human_evidence request --os-collector os.get_alert_log_error_summary --platform linux|windows --target <alias> --scope <id>`), y la evidencia `EVD-HR-*` llega como `HUMAN_REPORTED` (techo `PROBABLE_CAUSE`). Ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md). Es el respaldo en 11g y 12.1, o sin acceso a `V$DIAG_ALERT_EXT`; cuenta códigos en las últimas 50000 líneas, sin ventana de tiempo.
 
 # Data collection
 
@@ -48,9 +50,10 @@ Target Profile publicado.
 ```text
 IF hay incidentes ADR abiertos (DBA_OUTSTANDING_ALERTS con MESSAGE_TYPE indicando error crítico)
    → finding HIGH por cada incidente crítico
-IF el extracto de alert log reciente contiene ORA-600/ORA-7445/ORA-4031 → finding HIGH
+IF el extracto o el resumen del alert log (Q-ORA-ALERTLOG-SUMMARY-001, os.get_alert_log_error_summary) contiene ORA-00600/ORA-07445/ORA-04031 → finding HIGH
    (errores internos serios, siempre ameritan atención)
 IF contiene otros ORA-* recurrentes en la ventana → finding MEDIUM
+IF la fila ALL vale 0 → capability_status ENVIRONMENT_UNKNOWN para el alert log y se pide el script de SO; nunca "sin errores"
 IF 10g sin ADR y sin collector de archivo certificado para esa plataforma → capability_status: UNSUPPORTED
    para este skill específicamente en ese ambiente
 ```

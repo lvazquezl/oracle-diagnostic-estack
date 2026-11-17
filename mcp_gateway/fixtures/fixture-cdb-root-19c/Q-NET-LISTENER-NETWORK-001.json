@@ -1,0 +1,10 @@
+{
+  "fixture_note": "SYNTHETIC data — not observed from any real system (collector factory lot E)",
+  "rows": [
+    {
+      "listener_type": "LOCAL_LISTENER",
+      "protocol": "TCP",
+      "entries": 1
+    }
+  ]
+}

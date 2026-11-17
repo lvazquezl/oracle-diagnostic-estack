@@ -1,0 +1,89 @@
+{
+ "schema_version": "1.0.0",
+ "_doc": "CHG-ESTACK-E-OS-ALERT-LISTENER-001 — certified READ-ONLY OS scripts for the human route (python -m human_evidence request --os-collector ...). Each script is bound to a semantic_os collector of the gateway catalog and to its SHA-256 (CRLF normalized to LF); python -m human_evidence.os_scripts --check re-runs the read-only guard and fails on drift. validation_status: STATIC_VALIDATED (guard and synthetic tests only) or LAB_VALIDATED (run by the DBA on the lab host and ingested). Changing a script or this file is a /change security.",
+ "scripts": {
+  "os.get_process_limits": {
+   "linux": {
+    "file": "collectors/os_scripts/linux/os.get_process_limits.sh",
+    "sha256": "3f93d4c42e8adef85f2d8ca88aee37bcb199daedd9e914331bdf5254178cee5d",
+    "run_as": "Oracle software owner (never root), with ORACLE_BASE set",
+    "validation_status": "STATIC_VALIDATED"
+   }
+  },
+  "os.get_oracle_process_summary": {
+   "linux": {
+    "file": "collectors/os_scripts/linux/os.get_oracle_process_summary.sh",
+    "sha256": "46c3667f65be7d5a2f1396cc60b00babead7e883b0f247a8e553a93ee1a9e34c",
+    "run_as": "Oracle software owner (never root), with ORACLE_BASE set",
+    "validation_status": "STATIC_VALIDATED"
+   },
+   "windows": {
+    "file": "collectors/os_scripts/windows/os.get_oracle_process_summary.ps1",
+    "sha256": "6af848c9cc8f5b0f30c0fe32682817dccd604f67e97c887916916e8e707eb807",
+    "run_as": "a local user that can read the alert log",
+    "validation_status": "STATIC_VALIDATED"
+   }
+  },
+  "os.get_alert_log_error_summary": {
+   "linux": {
+    "file": "collectors/os_scripts/linux/os.get_alert_log_error_summary.sh",
+    "sha256": "277812e760322a8ce4ac1324970c7260dd521d627e8d0a225ba55579ac20b677",
+    "run_as": "Oracle software owner (never root), with ORACLE_BASE set",
+    "validation_status": "STATIC_VALIDATED"
+   },
+   "windows": {
+    "file": "collectors/os_scripts/windows/os.get_alert_log_error_summary.ps1",
+    "sha256": "4e75eddd2df152d363ec42d95d5e72c8fbd7f53e8a09ae673a1dd80bc7740d39",
+    "run_as": "a local user that can read the alert log",
+    "validation_status": "STATIC_VALIDATED"
+   }
+  },
+  "os.get_memory_summary": {
+   "linux": {
+    "file": "collectors/os_scripts/linux/os.get_memory_summary.sh",
+    "sha256": "aa8e53fc58ede31c4b302a4da05ff17d653eeee1062b0942a0b847734f8fa118",
+    "run_as": "any unprivileged user",
+    "validation_status": "STATIC_VALIDATED"
+   },
+   "windows": {
+    "file": "collectors/os_scripts/windows/os.get_memory_summary.ps1",
+    "sha256": "676165136547a62a061efc0715fdd965271905b53fb678b19e42c2e1f5b119b0",
+    "run_as": "any local user",
+    "validation_status": "STATIC_VALIDATED"
+   }
+  },
+  "os.get_time_sync_status": {
+   "linux": {
+    "file": "collectors/os_scripts/linux/os.get_time_sync_status.sh",
+    "sha256": "aee0099915aa179de89700ca59f3834abf69c90e534cd39c7b2e93c5edc6a49d",
+    "run_as": "any unprivileged user",
+    "validation_status": "STATIC_VALIDATED"
+   },
+   "windows": {
+    "file": "collectors/os_scripts/windows/os.get_time_sync_status.ps1",
+    "sha256": "59cc6e0c8a2c74c7434908d57e897e3aee2dfcb6d8a012cff80e7e86825dffc3",
+    "run_as": "any local user",
+    "validation_status": "STATIC_VALIDATED"
+   }
+  },
+  "os.get_listener_status": {
+   "linux": {
+    "file": "collectors/os_scripts/linux/os.get_listener_status.sh",
+    "sha256": "fd42a3d0f29fbc0a9616e2183c3b9bd01492d8a3064fb91d923398c30fccb2b2",
+    "run_as": "owner of the listener (the Grid Infrastructure owner when it runs from the Grid home; never root), lsnrctl of that home in PATH",
+    "validation_status": "STATIC_VALIDATED"
+   },
+   "windows": {
+    "file": "collectors/os_scripts/windows/os.get_listener_status.ps1",
+    "sha256": "ae5db9f85b9e33218c0589b1dc97ef5a18df02447cf645cf98c014e8c6532396",
+    "run_as": "a local user allowed to query the listener, lsnrctl of its home in PATH",
+    "validation_status": "STATIC_VALIDATED"
+   }
+  }
+ },
+ "not_applicable": {
+  "os.get_process_limits": {
+   "windows": "Windows has no per-user process rlimit: each instance is one oracle.exe process with threads"
+  }
+ }
+}
