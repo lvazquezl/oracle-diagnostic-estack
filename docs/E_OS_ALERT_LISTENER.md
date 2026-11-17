@@ -14,7 +14,7 @@ Decisión del DBA (2026-11-17): **primero SQL; si el ambiente no tiene lo necesa
 
 | Collector | Vista | Versiones | Qué sale de la base |
 |---|---|---|---|
-| `Q-ORA-ALERTLOG-SUMMARY-001` | `V$DIAG_ALERT_EXT` (`rdbms`) | 12.2+ | por código `ORA-`: ocurrencias en 24 h y 7 días, horas desde la última; fila `ALL` con el volumen; `adr_homes` |
+| `Q-ORA-ALERTLOG-SUMMARY-001` | `V$DIAG_ALERT_EXT` (`rdbms`) | 12.2+ | por código `ORA-`: ocurrencias en 24 h y 7 días, horas desde la última; fila `ALL` con el volumen |
 | `Q-NET-LISTENER-LOG-SUMMARY-001` | `V$DIAG_ALERT_EXT` (`tnslsnr`) | 12.2+ | lo mismo con códigos `TNS-` |
 | `Q-NET-LISTENER-NETWORK-001` | `V$LISTENER_NETWORK` | 11.2+ | entradas por tipo (local, remoto, servicio) y protocolo (`TCP`, `TCPS`, `IPC`) |
 | `Q-OS-OSSTAT-001` | `V$OSSTAT` | 10g+ | lista cerrada: CPUs, memoria física y libre, swap libre, carga, tiempos de CPU y paginación acumulados |

@@ -46,12 +46,10 @@ status: active
 SELECT CASE WHEN GROUPING(e.error_code) = 1 THEN 'ALL' ELSE e.error_code END AS error_code,
        SUM(CASE WHEN e.age_hours <= 24 THEN 1 ELSE 0 END) AS messages_24h,
        COUNT(*) AS messages_7d,
-       ROUND(MIN(e.age_hours), 1) AS hours_since_last,
-       COUNT(DISTINCT e.adr_home) AS adr_homes
-FROM  (SELECT d.error_code, d.adr_home,
+       ROUND(MIN(e.age_hours), 1) AS hours_since_last
+FROM  (SELECT d.error_code,
               EXTRACT(DAY FROM d.age) * 24 + EXTRACT(HOUR FROM d.age) + EXTRACT(MINUTE FROM d.age) / 60 AS age_hours
        FROM  (SELECT REGEXP_SUBSTR(a.message_text, 'ORA-[0-9]{5}') AS error_code,
-                     a.adr_home,
                      SYSTIMESTAMP - a.originating_timestamp AS age
               FROM   v$diag_alert_ext a
               WHERE  a.component_id = 'rdbms'
@@ -71,7 +69,7 @@ Ninguna: la vista lee el `log.xml` del ADR en cualquier plataforma.
 
 # Container / role scope notes
 
-Desde `CDB$ROOT` la vista muestra el alert log de la instancia completa; desde una PDB, sólo los mensajes de esa PDB. `adr_homes` cuenta los ADR homes distintos que aportaron filas: si es mayor que 1, la vista está mezclando otros homes del mismo `diagnostic_dest` y el especialista lo declara como limitación. Las edades se calculan con intervalos `TIMESTAMP WITH TIME ZONE`, sin depender de la zona horaria de la sesión.
+Desde `CDB$ROOT` la vista muestra el alert log de la instancia completa; desde una PDB, sólo los mensajes de esa PDB. En 19c la vista no tiene `ADR_HOME` (el lab respondió ORA-00904), así que la query no puede separar homes: si la misma `diagnostic_dest` aloja otras bases, sus mensajes `rdbms` podrían sumarse y el especialista lo declara como limitación. Las edades se calculan con intervalos `TIMESTAMP WITH TIME ZONE`, sin depender de la zona horaria de la sesión.
 
 # Cost classification rationale
 
@@ -87,4 +85,4 @@ Sólo sale el primer código `ORA-NNNNN` de cada mensaje (`error_code`, vocabula
 
 # Evolution via `/change query`
 
-1.0.0 CHG-ESTACK-E-OS-ALERT-LISTENER-001: creación (lote E, alert log por SQL).
+1.0.0 CHG-ESTACK-E-OS-ALERT-LISTENER-001: creación; en el lab se retiró `ADR_HOME` (ORA-00904 en 19.32) (lote E, alert log por SQL).

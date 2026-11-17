@@ -38,7 +38,7 @@ Target Profile publicado.
 # Optional evidence
 
 - `Q-ORA-DIAGNOSTICS-ALERTLOG-001` (extracto acotado de alert log reciente, sólo si el collector de archivo está certificado para esa plataforma; ver `collectors/README.md`)
-- `Q-ORA-ALERTLOG-SUMMARY-001` (12.2+, `CHG-ESTACK-E-OS-ALERT-LISTENER-001`): alert log de 7 días leído por SQL — conteo por código `ORA-` en 24 h y 7 días, horas desde el último y fila `ALL` de volumen. `ALL` en 0 significa "no visible por SQL", nunca "sin errores"; `adr_homes` mayor que 1 se declara como limitación (la vista mezcla otros ADR homes).
+- `Q-ORA-ALERTLOG-SUMMARY-001` (12.2+, `CHG-ESTACK-E-OS-ALERT-LISTENER-001`): alert log de 7 días leído por SQL — conteo por código `ORA-` en 24 h y 7 días, horas desde el último y fila `ALL` de volumen. `ALL` en 0 significa "no visible por SQL", nunca "sin errores"; si la `diagnostic_dest` aloja otras bases, sus mensajes podrían sumarse (la vista no expone el ADR home en 19c): se declara como limitación.
 - Ruta humana (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): en un target real el gateway no ejecuta comandos de SO; si el dato hace falta, el orquestador pide al DBA el script certificado `os.get_alert_log_error_summary` (`python -m human_evidence request --os-collector os.get_alert_log_error_summary --platform linux|windows --target <alias> --scope <id>`), y la evidencia `EVD-HR-*` llega como `HUMAN_REPORTED` (techo `PROBABLE_CAUSE`). Ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md). Es el respaldo en 11g y 12.1, o sin acceso a `V$DIAG_ALERT_EXT`; cuenta códigos en las últimas 50000 líneas, sin ventana de tiempo.
 
 # Data collection

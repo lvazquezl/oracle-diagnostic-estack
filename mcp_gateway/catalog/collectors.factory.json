@@ -5844,12 +5844,6 @@
           "min": 0,
           "max": 1000000,
           "policy": "KEEP"
-        },
-        "adr_homes": {
-          "type": "integer",
-          "min": 0,
-          "max": 1000,
-          "policy": "KEEP"
         }
       },
       "adapters": {
@@ -5890,12 +5884,6 @@
           "type": "number",
           "min": 0,
           "max": 1000000,
-          "policy": "KEEP"
-        },
-        "adr_homes": {
-          "type": "integer",
-          "min": 0,
-          "max": 1000,
           "policy": "KEEP"
         }
       },

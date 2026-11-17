@@ -3206,13 +3206,6 @@
    "policy": "KEEP",
    "example": 12
   },
-  "adr_homes": {
-   "type": "integer",
-   "min": 0,
-   "max": 1000,
-   "policy": "KEEP",
-   "example": 1
-  },
   "listener_type": {
    "type": "enum",
    "policy": "KEEP",

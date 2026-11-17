@@ -12,8 +12,7 @@
     "error_code",
     "messages_24h",
     "messages_7d",
-    "hours_since_last",
-    "adr_homes"
+    "hours_since_last"
    ]
   },
   {
@@ -25,8 +24,7 @@
     "error_code",
     "messages_24h",
     "messages_7d",
-    "hours_since_last",
-    "adr_homes"
+    "hours_since_last"
    ]
   },
   {

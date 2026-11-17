@@ -1796,8 +1796,7 @@ views:
       originating_timestamp: {min_version: "12.2"}
       component_id: {min_version: "12.2"}
       message_text: {min_version: "12.2"}
-      adr_home: {min_version: "12.2"}
-    notes: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: Q-ORA-ALERTLOG-SUMMARY-001 y Q-NET-LISTENER-LOG-SUMMARY-001. Documentada desde 12.2; MESSAGE_TEXT sólo se usa dentro de la base para extraer el código ORA-/TNS-, nunca se selecciona."
+    notes: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: Q-ORA-ALERTLOG-SUMMARY-001 y Q-NET-LISTENER-LOG-SUMMARY-001. Documentada desde 12.2; Sin ADR_HOME en 19c (ORA-00904 en el lab). MESSAGE_TEXT sólo se usa dentro de la base para extraer el código ORA-/TNS-, nunca se selecciona."
 
   V$LISTENER_NETWORK:
     min_version: "11.2"
