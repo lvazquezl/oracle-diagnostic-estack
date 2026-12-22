@@ -13,7 +13,7 @@ container_scope: ANY_CONTAINER
 database_role_scope: ANY
 
 objects_accessed: [V$DIAG_ALERT_EXT]
-privileges_required: [SELECT on V$DIAG_ALERT_EXT (grant explícito sobre SYS.V_$DIAG_ALERT_EXT: SELECT_CATALOG_ROLE no la cubre en 19.32)]
+privileges_required: [SELECT on V$DIAG_ALERT_EXT]
 
 risk_class: R0
 cost_class: MEDIUM
@@ -67,6 +67,8 @@ ORDER  BY 3 DESC, 1
 ```
 
 # Notes by version
+
+Privilegio: `SELECT_CATALOG_ROLE` no cubre `V$DIAG_ALERT_EXT` en 19.32 (el lab respondió ORA-00942). Hace falta un grant explícito, que otorga el DBA: `GRANT SELECT ON SYS.V_$DIAG_ALERT_EXT TO <usuario de diagnóstico>` (`CONTAINER=ALL` en un usuario común). Sin él, el respaldo es el script de SO.
 
 `V$DIAG_ALERT_EXT` está documentada desde 12.2; en 11g y 12.1 no se certifica y la query queda `UNSUPPORTED`. Ahí, el respaldo es el script de SO `os.get_alert_log_error_summary` ejecutado por el DBA (ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md)).
 

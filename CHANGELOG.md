@@ -138,7 +138,7 @@ Rama `change/e-os-alert-listener` sobre `main` (`1cdbfb7`). Origen: el plan de l
 
 - `Q-ORA-ALERTLOG-SUMMARY-001` y `Q-NET-LISTENER-LOG-SUMMARY-001` ya no seleccionan `ADR_HOME`: en 19.32 `V$DIAG_ALERT_EXT` no la tiene (ORA-00904).
 - Las dos consultas de log devuelven siempre la fila `ALL`: Oracle no genera el total de `ROLLUP` con cero filas de entrada, y un log vacío devolvía 0 filas.
-- `privileges_required` de las dos: grant explícito sobre `SYS.V_$DIAG_ALERT_EXT`, porque `SELECT_CATALOG_ROLE` no la cubre en 19.32 (ORA-00942).
+- Notas de privilegio de las dos: hace falta un grant explícito sobre `SYS.V_$DIAG_ALERT_EXT`, porque `SELECT_CATALOG_ROLE` no la cubre en 19.32 (ORA-00942).
 
 #### Validated (lab)
 

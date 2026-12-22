@@ -106,7 +106,7 @@ Reglas:
 
 **Tres defectos encontrados en el lab y corregidos:**
 1. **ORA-00904 `"A"."ADR_HOME"`.** En 19.32 `V$DIAG_ALERT_EXT` no expone `ADR_HOME`. Se retiró el campo `adr_homes` (`fa142f8`). Limitación declarada: si la `diagnostic_dest` aloja otras bases, sus mensajes `rdbms` podrían sumarse.
-2. **ORA-00942 en las dos consultas de log.** `SELECT_CATALOG_ROLE` no cubre `V_$DIAG_ALERT_EXT` en 19.32. El DBA otorgó, como SYSDBA y por decisión propia, `GRANT SELECT ON SYS.V_$DIAG_ALERT_EXT TO C##ESTACK_DIAG CONTAINER=ALL` (2026-12-22). `privileges_required` lo dice. Sin ese grant, el alert log sigue por el script `os.get_alert_log_error_summary`.
+2. **ORA-00942 en las dos consultas de log.** `SELECT_CATALOG_ROLE` no cubre `V_$DIAG_ALERT_EXT` en 19.32. El DBA otorgó, como SYSDBA y por decisión propia, `GRANT SELECT ON SYS.V_$DIAG_ALERT_EXT TO C##ESTACK_DIAG CONTAINER=ALL` (2026-12-22). Las notas de las dos queries lo dicen; `privileges_required` sigue siendo `SELECT on V$DIAG_ALERT_EXT`, porque el registro de readiness lo compara literalmente. Sin ese grant, el alert log sigue por el script `os.get_alert_log_error_summary`.
 3. **Cero filas en el log del listener.** Oracle no genera el total de `ROLLUP` cuando no hay filas de entrada, así que un log vacío o no visible devolvía 0 filas: justo el error que la fila `ALL` debía evitar. Ahora `ALL` sale de un agregado sin `GROUP BY` unido con `UNION ALL` a los conteos por código (`e617595`). Con log vacío, `ALL` vale 0 y `hours_since_last` queda nulo.
 
 La autorización del lab venció el 2026-12-20 y el DBA la renovó el 2026-12-22 antes de la segunda corrida.
