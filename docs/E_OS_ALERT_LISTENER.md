@@ -98,7 +98,7 @@ Reglas:
 | SECURITY | El guard rechaza 39 mutaciones en las pruebas: 20 de shell, 18 de PowerShell y un script demasiado grande |
 | LAB | `lab-ol8-19c` (ver abajo): 113 collectors por SQL, 112 `OK` y 1 `DEGRADED` conocido; 10 validaciones en campo nuevas. Los 6 scripts de Linux, corridos por el DBA e ingeridos sin valores descartados, quedan `LAB_VALIDATED` |
 | REGRESSION | 977/977 en macOS con bash 5.3 sobre `cb92652`, después de las correcciones del lab. La primera corrida (974/977) detectó que el registro de readiness compara `privileges_required` literalmente; se corrigió en `cb92652` |
-| HUMAN REVIEW | Pendiente |
+| HUMAN REVIEW | Aprobado: `AUTH-E-OS-ALERT-LISTENER-001`, revisor `REV-DBAMANAGER`, `2026-12-22T20:11:22Z`, contra el digest `504ee1a4…ce473b21ab3` (`STRUCTURAL_ONLY_IDENTITY_NOT_VERIFIED`), incluido el grant explícito sobre `V_$DIAG_ALERT_EXT`. PROMOTE: pendiente (push, PR y merge, acciones humanas) |
 
 ## Validación en el lab
 
