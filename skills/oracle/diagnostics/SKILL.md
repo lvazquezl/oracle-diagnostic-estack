@@ -53,7 +53,9 @@ IF hay incidentes ADR abiertos (DBA_OUTSTANDING_ALERTS con MESSAGE_TYPE indicand
 IF el extracto o el resumen del alert log (Q-ORA-ALERTLOG-SUMMARY-001, os.get_alert_log_error_summary) contiene ORA-00600/ORA-07445/ORA-04031 → finding HIGH
    (errores internos serios, siempre ameritan atención)
 IF contiene otros ORA-* recurrentes en la ventana → finding MEDIUM
-IF la fila ALL vale 0 → capability_status ENVIRONMENT_UNKNOWN para el alert log y se pide el script de SO; nunca "sin errores"
+IF la fila ALL de Q-ORA-ALERTLOG-SUMMARY-001 vale 0 → capability_status ENVIRONMENT_UNKNOWN para el alert log y se pide el script de SO; nunca "sin errores"
+IF os.get_alert_log_error_summary trae lines_scanned 0 → el script no encontró el alert log: ENVIRONMENT_UNKNOWN, nunca "sin errores"
+   (en el script, ALL cuenta líneas con código ORA-, no todos los mensajes; sin ventana de tiempo, un código no es un problema actual sin fecha)
 IF 10g sin ADR y sin collector de archivo certificado para esa plataforma → capability_status: UNSUPPORTED
    para este skill específicamente en ese ambiente
 ```

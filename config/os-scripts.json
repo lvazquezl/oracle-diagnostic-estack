@@ -7,7 +7,7 @@
     "file": "collectors/os_scripts/linux/os.get_process_limits.sh",
     "sha256": "3f93d4c42e8adef85f2d8ca88aee37bcb199daedd9e914331bdf5254178cee5d",
     "run_as": "Oracle software owner (never root), with ORACLE_BASE set",
-    "validation_status": "STATIC_VALIDATED"
+    "validation_status": "LAB_VALIDATED"
    }
   },
   "os.get_oracle_process_summary": {
@@ -15,7 +15,7 @@
     "file": "collectors/os_scripts/linux/os.get_oracle_process_summary.sh",
     "sha256": "46c3667f65be7d5a2f1396cc60b00babead7e883b0f247a8e553a93ee1a9e34c",
     "run_as": "Oracle software owner (never root), with ORACLE_BASE set",
-    "validation_status": "STATIC_VALIDATED"
+    "validation_status": "LAB_VALIDATED"
    },
    "windows": {
     "file": "collectors/os_scripts/windows/os.get_oracle_process_summary.ps1",
@@ -29,7 +29,7 @@
     "file": "collectors/os_scripts/linux/os.get_alert_log_error_summary.sh",
     "sha256": "277812e760322a8ce4ac1324970c7260dd521d627e8d0a225ba55579ac20b677",
     "run_as": "Oracle software owner (never root), with ORACLE_BASE set",
-    "validation_status": "STATIC_VALIDATED"
+    "validation_status": "LAB_VALIDATED"
    },
    "windows": {
     "file": "collectors/os_scripts/windows/os.get_alert_log_error_summary.ps1",
@@ -43,7 +43,7 @@
     "file": "collectors/os_scripts/linux/os.get_memory_summary.sh",
     "sha256": "aa8e53fc58ede31c4b302a4da05ff17d653eeee1062b0942a0b847734f8fa118",
     "run_as": "any unprivileged user",
-    "validation_status": "STATIC_VALIDATED"
+    "validation_status": "LAB_VALIDATED"
    },
    "windows": {
     "file": "collectors/os_scripts/windows/os.get_memory_summary.ps1",
@@ -57,7 +57,7 @@
     "file": "collectors/os_scripts/linux/os.get_time_sync_status.sh",
     "sha256": "aee0099915aa179de89700ca59f3834abf69c90e534cd39c7b2e93c5edc6a49d",
     "run_as": "any unprivileged user",
-    "validation_status": "STATIC_VALIDATED"
+    "validation_status": "LAB_VALIDATED"
    },
    "windows": {
     "file": "collectors/os_scripts/windows/os.get_time_sync_status.ps1",
@@ -71,7 +71,7 @@
     "file": "collectors/os_scripts/linux/os.get_listener_status.sh",
     "sha256": "fd42a3d0f29fbc0a9616e2183c3b9bd01492d8a3064fb91d923398c30fccb2b2",
     "run_as": "owner of the listener (the Grid Infrastructure owner when it runs from the Grid home; never root), lsnrctl of that home in PATH",
-    "validation_status": "STATIC_VALIDATED"
+    "validation_status": "LAB_VALIDATED"
    },
    "windows": {
     "file": "collectors/os_scripts/windows/os.get_listener_status.ps1",

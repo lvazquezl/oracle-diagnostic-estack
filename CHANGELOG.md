@@ -134,6 +134,17 @@ Rama `change/e-os-alert-listener` sobre `main` (`1cdbfb7`). Origen: el plan de l
 - `Q-DICT-VERIFY-001..006` regeneradas (3 vistas nuevas en `views.yaml`); sus validaciones en campo se retiran hasta revalidarlas.
 - `fixture-cdb-root-19c`: presupuesto de 100 llamadas (el catálogo de ese target superó las 50).
 
+#### Fixed (lab)
+
+- `Q-ORA-ALERTLOG-SUMMARY-001` y `Q-NET-LISTENER-LOG-SUMMARY-001` ya no seleccionan `ADR_HOME`: en 19.32 `V$DIAG_ALERT_EXT` no la tiene (ORA-00904).
+- Las dos consultas de log devuelven siempre la fila `ALL`: Oracle no genera el total de `ROLLUP` con cero filas de entrada, y un log vacío devolvía 0 filas.
+- `privileges_required` de las dos: grant explícito sobre `SYS.V_$DIAG_ALERT_EXT`, porque `SELECT_CATALOG_ROLE` no la cubre en 19.32 (ORA-00942).
+
+#### Validated (lab)
+
+- `LAB-OL8-19C-CDBROOT-ASM`: las 4 queries nuevas y `Q-DICT-VERIFY-001..006` `FIELD_VALIDATED`; barrido de 113 collectors, 112 `OK` y 1 `DEGRADED` conocido.
+- Los 6 scripts de Linux corridos por el DBA, ingeridos sin valores descartados y `LAB_VALIDATED`. El dominio OS pasa de `NOT_ASSESSED` a `COMPLETE`.
+
 ### `/change query|security|compatibility|documentation` — CHG-ESTACK-ASSESSMENT-ACCURACY-001 — exactitud del assessment
 
 Rama `change/assessment-accuracy` sobre `main` (`230ae4b`). Integrada a `main` vía PR #41 (merge `0facc67`). Aprobación humana registrada: `AUTH-ASSESSMENT-ACCURACY-001`, revisor `REV-DBAMANAGER`, `2026-10-08T20:13:24Z`, contra el digest `042e8de9…3dec01` (`STRUCTURAL_ONLY_IDENTITY_NOT_VERIFIED`). Origen: la revisión por especialistas de `ANA-20261008-001`. Validado en el lab: 13 collectors `FIELD_VALIDATED`. Ver `docs/ASSESSMENT_ACCURACY.md`.
