@@ -1451,90 +1451,6 @@
       "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
     },
     {
-      "query_id": "Q-DICT-VERIFY-001",
-      "query_sha256": "8e20af5c316da6909ed3cd01a6db2a2acafc2fd8663345c5d65ef03e0a82a015",
-      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
-      "validated_at_utc": "2026-11-10T22:48:29Z",
-      "evidence_refs": [
-        "EVR-0d4489e553090ab3ea5aa154"
-      ],
-      "request_refs": [
-        "REQ-1252944d9f04"
-      ],
-      "record": "docs/C_NEW_QUERIES.md",
-      "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
-    },
-    {
-      "query_id": "Q-DICT-VERIFY-002",
-      "query_sha256": "cdba8e1b96bb163b344eb5731e4b40e856460f5af15344dc9d086e4d9880e644",
-      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
-      "validated_at_utc": "2026-11-10T22:48:30Z",
-      "evidence_refs": [
-        "EVR-c2152ca322a4f20e5afaa827"
-      ],
-      "request_refs": [
-        "REQ-d82fbe9e407d"
-      ],
-      "record": "docs/C_NEW_QUERIES.md",
-      "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
-    },
-    {
-      "query_id": "Q-DICT-VERIFY-003",
-      "query_sha256": "4d650df1e9c60aded2b8688c6dce78680a4654f6cf1f3c5d3512f35d2406938b",
-      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
-      "validated_at_utc": "2026-11-10T22:48:31Z",
-      "evidence_refs": [
-        "EVR-5a4d2651225b138095c9b8ca"
-      ],
-      "request_refs": [
-        "REQ-647e31e909ea"
-      ],
-      "record": "docs/C_NEW_QUERIES.md",
-      "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
-    },
-    {
-      "query_id": "Q-DICT-VERIFY-004",
-      "query_sha256": "30393c06b38c4c10688902635e52e17d2e6c497ad937c818f784c0e37c15ebb2",
-      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
-      "validated_at_utc": "2026-11-10T22:48:31Z",
-      "evidence_refs": [
-        "EVR-f7b8a95710cf9367199f0747"
-      ],
-      "request_refs": [
-        "REQ-69cae2900960"
-      ],
-      "record": "docs/C_NEW_QUERIES.md",
-      "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
-    },
-    {
-      "query_id": "Q-DICT-VERIFY-005",
-      "query_sha256": "9895a937efac04d24e4b7fa4a14951c81d6e652b45e8c7706fdb3c4958736be3",
-      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
-      "validated_at_utc": "2026-11-10T22:48:32Z",
-      "evidence_refs": [
-        "EVR-4e49b32dc94c700b16a172ed"
-      ],
-      "request_refs": [
-        "REQ-5afa6223af3f"
-      ],
-      "record": "docs/C_NEW_QUERIES.md",
-      "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
-    },
-    {
-      "query_id": "Q-DICT-VERIFY-006",
-      "query_sha256": "145bee6e5aad9241e854f566385ffc6d00d925c1490c7b7d0e20637a14723391",
-      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
-      "validated_at_utc": "2026-11-10T22:48:33Z",
-      "evidence_refs": [
-        "EVR-4ab95c5caf4f1ff16a0cf5e1"
-      ],
-      "request_refs": [
-        "REQ-340bae2cee43"
-      ],
-      "record": "docs/C_NEW_QUERIES.md",
-      "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
-    },
-    {
       "query_id": "Q-DICT-VERIFY-007",
       "query_sha256": "a68615239d463a22b1875005948faf5afb2c62d7285562a52e6cc19036976980",
       "context_id": "LAB-OL8-19C-CDBROOT-ASM",
@@ -1547,6 +1463,146 @@
       ],
       "record": "docs/C_NEW_QUERIES.md",
       "change_id": "CHG-ESTACK-C-NEW-QUERIES-001"
+    },
+    {
+      "query_id": "Q-DICT-VERIFY-001",
+      "query_sha256": "325181f89f5c57d52ccddf1ad6c0338102bc869093d8dfc3079afc5cd41f40ac",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:48:59Z",
+      "evidence_refs": [
+        "EVR-c512d179bdd54686d46b72ae"
+      ],
+      "request_refs": [
+        "REQ-074087911f4f"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-DICT-VERIFY-002",
+      "query_sha256": "06d25f120cfe1b2f1ce4b641f7d830b64468447c42ac39d23ccd2cc46d4e4d57",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:48:59Z",
+      "evidence_refs": [
+        "EVR-1f2f4651d44f6b01ae0940b9"
+      ],
+      "request_refs": [
+        "REQ-0e1255cf501c"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-DICT-VERIFY-003",
+      "query_sha256": "b34d675b18ccde518cb91504f71c09cc07bdaf19acb00f69b7009d2e502382ec",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:48:59Z",
+      "evidence_refs": [
+        "EVR-cc2d46886c6f069fb3f14809"
+      ],
+      "request_refs": [
+        "REQ-8e4bd26d285e"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-DICT-VERIFY-004",
+      "query_sha256": "1a078617ee09e5ef6f492e8a69eac952cd94d1af78b35ed83ee55bd5b1a480da",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:00Z",
+      "evidence_refs": [
+        "EVR-a6ee3dc484e0c46bc1c7ca84"
+      ],
+      "request_refs": [
+        "REQ-41edffcc769c"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-DICT-VERIFY-005",
+      "query_sha256": "f7153bd31554da3358f7c94209d31afea9e4aa8326f8f84705399369f5e83361",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:00Z",
+      "evidence_refs": [
+        "EVR-aa8099cd98d63e063a66911b"
+      ],
+      "request_refs": [
+        "REQ-cb974c10982d"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-DICT-VERIFY-006",
+      "query_sha256": "aa5e3e244fa2176037eb7904ab7d58bfc2cfc434f7c0a469b81544a54de6d611",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:00Z",
+      "evidence_refs": [
+        "EVR-1ce60d87a61dd8e4661f3339"
+      ],
+      "request_refs": [
+        "REQ-1020b191779f"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-ORA-ALERTLOG-SUMMARY-001",
+      "query_sha256": "a8c85bfbb846d53b94ff8af128dec65d33381f94c6049e43721e30f80b0daa93",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:00Z",
+      "evidence_refs": [
+        "EVR-45982fe57937f86f564b54fd"
+      ],
+      "request_refs": [
+        "REQ-0b1414100144"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-NET-LISTENER-LOG-SUMMARY-001",
+      "query_sha256": "b198226c391ab8e1543ac8923af022c3e3bdbfc5e56c82f9738a6a5223a6cd12",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:00Z",
+      "evidence_refs": [
+        "EVR-8263aacace43e56d4cdb4399"
+      ],
+      "request_refs": [
+        "REQ-8863cb035bbc"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-NET-LISTENER-NETWORK-001",
+      "query_sha256": "7fa6899a52af2c9d543d5352a3715bd03d33ddf7087675559ddfd6194192c621",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:01Z",
+      "evidence_refs": [
+        "EVR-3872f1a1789c2772f12c4ce7"
+      ],
+      "request_refs": [
+        "REQ-9f573d64def4"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
+    },
+    {
+      "query_id": "Q-OS-OSSTAT-001",
+      "query_sha256": "9be1b55c91eba99cb55bb0f8a9535ff1c68afc293e1bd7aa8340e4d56c71a191",
+      "context_id": "LAB-OL8-19C-CDBROOT-ASM",
+      "validated_at_utc": "2026-12-22T17:49:01Z",
+      "evidence_refs": [
+        "EVR-ec65e78603714d89a0a13373"
+      ],
+      "request_refs": [
+        "REQ-ce85db0fd2b0"
+      ],
+      "record": "docs/E_OS_ALERT_LISTENER.md",
+      "change_id": "CHG-ESTACK-E-OS-ALERT-LISTENER-001"
     }
   ]
 }

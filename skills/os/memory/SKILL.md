@@ -39,6 +39,8 @@ Standalone y RAC (por nodo).
 # Optional evidence
 
 - collector `get_hugepages_status` (correlación, detalle propio en `os/hugepages`)
+- `Q-OS-OSSTAT-001` (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): memoria física y libre, swap libre y paginación acumulada vistas por la instancia (`V$OSSTAT`); lo que la plataforma no reporta no aparece y nunca es 0.
+- Ruta humana (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): en un target real el gateway no ejecuta comandos de SO; si el dato hace falta, el orquestador pide al DBA el script certificado `os.get_memory_summary` (`python -m human_evidence request --os-collector os.get_memory_summary --platform linux|windows --target <alias> --scope <id>`), y la evidencia `EVD-HR-*` llega como `HUMAN_REPORTED` (techo `PROBABLE_CAUSE`). Ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md). Aporta memoria disponible, swap, HugePages y THP.
 
 # Read-only operations
 

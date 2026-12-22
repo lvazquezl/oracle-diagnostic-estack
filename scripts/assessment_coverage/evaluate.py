@@ -13,6 +13,12 @@ Input (--observations FILE, JSON):
   `degraded`, so the specialist review can decide whether to lower the domain), FAILED, or the
   gateway capability_status (UNSUPPORTED, LICENSE_RESTRICTED, INSUFFICIENT_PRIVILEGES, ENVIRONMENT_UNKNOWN,
   DISABLED, NOT_APPLICABLE). A collector that is not listed was NOT_RUN.
+  CHG-ESTACK-E-OS-ALERT-LISTENER-001: HUMAN_REPORTED (sanitized EVD-HR-* evidence from the human route: a certified
+  SQL run by the DBA, or a certified OS script) counts as obtained and the item lists it under `human_reported`;
+  NOT_VISIBLE means the gateway answered but the evidence itself says the source is not visible from SQL (e.g. the ALL
+  row of an alert or listener log summary is 0), so it is not obtained. An item's `manual_fallback` names the semantic
+  OS collectors with a certified script (config/os-scripts.json): when the item is MISSING the result carries a
+  `manual_request` for the DBA instead of a dead end.
 
 Rules (docs/ASSESSMENT_COVERAGE_MODEL.md):
   item    EXCLUDED_BY_POLICY when the model declares it; NOT_APPLICABLE when its topology does not hold or every
@@ -38,7 +44,9 @@ MODEL = os.path.join(ROOT, "config", "assessment-coverage-model.json")
 DOMAIN_STATES = ("COMPLETE", "COMPLETE_WITHIN_POLICY", "PARTIAL", "NOT_ASSESSED", "NOT_APPLICABLE", "INSUFFICIENT_EVIDENCE")
 ITEM_STATES = ("OBTAINED", "EXCLUDED_BY_POLICY", "NOT_APPLICABLE", "MISSING")
 COLLECTOR_STATES = ("OBSERVED", "DEGRADED", "FAILED", "NOT_RUN", "UNSUPPORTED", "LICENSE_RESTRICTED", "INSUFFICIENT_PRIVILEGES",
-                    "ENVIRONMENT_UNKNOWN", "DISABLED", "NOT_APPLICABLE")
+                    "ENVIRONMENT_UNKNOWN", "DISABLED", "NOT_APPLICABLE", "HUMAN_REPORTED", "NOT_VISIBLE")
+OBTAINED_STATES = ("OBSERVED", "DEGRADED", "HUMAN_REPORTED")
+OS_SCRIPTS = os.path.join(ROOT, "config", "os-scripts.json")
 NOT_LICENSED = "NOT_LICENSED"
 _REASONS = {
     "NOT_RUN": "no se ejecutó",
@@ -48,6 +56,7 @@ _REASONS = {
     "ENVIRONMENT_UNKNOWN": "el contexto del target está incompleto",
     "DISABLED": "el adaptador del target está deshabilitado",
     "LICENSE_RESTRICTED": "requiere una licencia que no está confirmada (LICENSE_CHECK_REQUIRED)",
+    "NOT_VISIBLE": "respondió, pero la fuente no es visible por SQL desde la instancia",
 }
 
 
@@ -62,6 +71,8 @@ def load_model(path=MODEL, collectors=None) -> dict:
     if m.get("schema_version") != "1.0.0" or tuple(m.get("domain_states", ())) != DOMAIN_STATES:
         raise CoverageError("unsupported model schema or domain states")
     cats, flags = m["exclusion_categories"], set(m["topology_flags"])
+    with open(OS_SCRIPTS, encoding="utf-8") as f:
+        scripts = json.load(f)["scripts"]
     for c in cats.values():
         if not os.path.isfile(os.path.join(ROOT, c["policy"])):
             raise CoverageError(f"exclusion category cites a missing policy: {c['policy']}")
@@ -78,11 +89,15 @@ def load_model(path=MODEL, collectors=None) -> dict:
             raise CoverageError(f"domain {d['id']} has no items")
         for i in d["items"]:
             ex = i.get("excluded_by_policy")
+            fallback = i.get("manual_fallback", [])
             if ex is not None:
-                if i["collectors"] or i.get("gap") or ex.get("category") not in cats or not ex.get("reason"):
-                    raise CoverageError(f"item {i['id']}: a policy exclusion has no collectors or gap and names a known category and a reason")
-            elif not i["collectors"] and not i.get("gap"):
-                raise CoverageError(f"item {i['id']}: without collectors it must say why (gap)")
+                if i["collectors"] or i.get("gap") or fallback or ex.get("category") not in cats or not ex.get("reason"):
+                    raise CoverageError(f"item {i['id']}: a policy exclusion has no collectors, gap or fallback and names a known category and a reason")
+            elif not i["collectors"] and not i.get("gap") and not fallback:
+                raise CoverageError(f"item {i['id']}: without collectors it must say why (gap) or name a manual_fallback")
+            for c in fallback:
+                if c not in scripts or (collectors is not None and (c not in collectors or collectors[c].kind != "semantic_os")):
+                    raise CoverageError(f"item {i['id']}: manual_fallback {c} is not a semantic OS collector with a certified script")
             if collectors is not None:
                 unknown = [c for c in i["collectors"] if c not in collectors]
                 if unknown:
@@ -119,10 +134,13 @@ def evaluate_item(item, topology, license_status, states, catalog=None) -> dict:
     if applies is None:
         return {**out, "status": "MISSING", "reason": "topología desconocida para decidir si aplica", "collectors": item["collectors"]}
     cs = {c: states.get(c, "NOT_RUN") for c in item["collectors"]}
-    observed = sorted(c for c, s in cs.items() if s in ("OBSERVED", "DEGRADED"))
+    fallback = item.get("manual_fallback", [])
+    observed = sorted(c for c in set(cs) | set(fallback) if states.get(c, "NOT_RUN") in OBTAINED_STATES)
     if observed:
-        degraded = sorted(c for c in observed if cs[c] == "DEGRADED")
-        return {**out, "status": "OBTAINED", "collectors": observed, **({"degraded": degraded} if degraded else {})}
+        degraded = sorted(c for c in observed if states[c] == "DEGRADED")
+        human = sorted(c for c in observed if states[c] == "HUMAN_REPORTED")
+        return {**out, "status": "OBTAINED", "collectors": observed, **({"degraded": degraded} if degraded else {}),
+                **({"human_reported": human} if human else {})}
     if cs and all(s == "NOT_APPLICABLE" for s in cs.values()):
         return {**out, "status": "NOT_APPLICABLE", "reason": "el gateway declara los collectors no aplicables al target"}
     restricted = [c for c, s in cs.items() if s == "LICENSE_RESTRICTED"]
@@ -133,7 +151,16 @@ def evaluate_item(item, topology, license_status, states, catalog=None) -> dict:
     reasons = sorted({f"{c}: {_REASONS.get(s, s)}" for c, s in cs.items() if s != "NOT_APPLICABLE"})
     if item.get("gap"):
         reasons.append(item["gap"])
-    return {**out, "status": "MISSING", "reason": "; ".join(reasons), "collectors": sorted(cs)}
+    miss = {**out, "status": "MISSING", "collectors": sorted(cs)}
+    if fallback:
+        reasons.append("pedir al DBA el script de SO certificado: " + ", ".join(fallback))
+        miss["manual_request"] = [{"collector_id": c, "platforms": sorted(_scripts().get(c, {}))} for c in fallback]
+    return {**miss, "reason": "; ".join(reasons)}
+
+
+def _scripts():
+    with open(OS_SCRIPTS, encoding="utf-8") as f:
+        return json.load(f)["scripts"]
 
 
 def evaluate(model, observations, catalog=None) -> dict:
@@ -171,7 +198,8 @@ def evaluate(model, observations, catalog=None) -> dict:
 def to_markdown(result) -> str:
     rows = ["| Dominio | Estado | Obtenido | Excluido por política | Qué falta |", "|---|---|---|---|---|"]
     for d in result["domains"]:
-        got = ", ".join(i["id"] + (" (con limitaciones)" if i.get("degraded") else "") for i in d["items"]
+        got = ", ".join(i["id"] + (" (con limitaciones)" if i.get("degraded") else "")
+                        + (" (reportado por humano)" if i.get("human_reported") else "") for i in d["items"]
                         if i["status"] == "OBTAINED") or "—"
         exc = "; ".join(f"{i['id']} ({i['category']})" for i in d["items"] if i["status"] == "EXCLUDED_BY_POLICY") or "—"
         miss = "; ".join(f"{i['id']}: {i['reason']}" for i in d["items"] if i["status"] == "MISSING") or "—"

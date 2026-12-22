@@ -1,0 +1,12 @@
+{
+  "fixture_note": "SYNTHETIC data \u2014 not observed from any real system (CHG-ESTACK-E-OS-ALERT-LISTENER-001)",
+  "rows": [
+    {
+      "observed_at_utc": "2026-11-17T15:02:00+00:00",
+      "listener_up": "YES",
+      "services_registered": 3,
+      "endpoints": 2,
+      "tcps_endpoints": 0
+    }
+  ]
+}

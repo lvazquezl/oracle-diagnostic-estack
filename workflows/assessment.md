@@ -1,6 +1,6 @@
 ---
 name: assessment
-version: 1.2.0
+version: 1.3.0
 status: active
 ---
 
@@ -65,6 +65,8 @@ Cualquier hallazgo `HIGH` activa `incident-root-cause-analyst` si hay indicios d
 - `NOT_ASSESSED`: no se obtuvo nada del dominio. `NOT_APPLICABLE`: la topología no lo tiene.
 - `INSUFFICIENT_EVIDENCE`: solo la revisión de especialistas lo asigna, bajando un estado calculado con motivo (por ejemplo, AWR con un solo intervalo).
 Ninguna revisión sube un estado. Detalle en `docs/ASSESSMENT_COVERAGE_MODEL.md`.
+
+**Primero SQL, después el script de SO (CHG-ESTACK-E-OS-ALERT-LISTENER-001).** El alert log, el listener y el host se leen primero por SQL con el usuario de diagnóstico (`Q-ORA-ALERTLOG-SUMMARY-001`, `Q-NET-LISTENER-NETWORK-001`, `Q-NET-LISTENER-LOG-SUMMARY-001`, `Q-OS-OSSTAT-001`). Cuando el ambiente no alcanza (versión anterior a 12.2, sin privilegio, la fila `ALL` en 0 porque el log no se ve, o un dato que sólo existe en el SO como HugePages, límites de procesos, sincronización de hora o el estado del listener), el ítem queda `MISSING` con `manual_request` y el orquestador pide al DBA el script de SO certificado con `python -m human_evidence request --os-collector <id> --platform linux|windows`. Nunca se pide un comando escrito por el agente. La evidencia ingerida entra como `HUMAN_REPORTED` y se recalcula la cobertura.
 
 **Revisión por especialistas (paso fijo, CHG-ESTACK-ASSESSMENT-ACCURACY-001).** Antes de cerrar el análisis, el orquestador revisa el informe actuando como cada agente especialista activado (roles en el mismo contexto, con Task Package; no se abren sesiones de modelo aparte). Como mínimo, revisan el dominio con el hallazgo de mayor severidad, `oracle-discovery-analyst` (alcance y confianza del contexto) y `technical-documentation-manager` (contrato, trazabilidad, conteos).
 

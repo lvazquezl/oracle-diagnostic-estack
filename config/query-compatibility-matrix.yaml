@@ -1068,6 +1068,43 @@ queries:
     cost_class: LOW
     validation_status: COMPATIBLE
     was: "CHG-ESTACK-C-NEW-QUERIES-001: nueva"
+  # --- CHG-ESTACK-E-OS-ALERT-LISTENER-001 (lote E): alert log, listener y host leídos por SQL ---
+  Q-ORA-ALERTLOG-SUMMARY-001:
+    file: queries/oracle/diagnostics/Q-ORA-ALERTLOG-SUMMARY-001.md
+    variants:
+      - {variant_id: Q-ORA-ALERTLOG-SUMMARY-001-V1, label: diag_alert_ext_12_2plus, min: "12.2", max: "23.0", container_scope: ANY_CONTAINER}
+    required_views: [V$DIAG_ALERT_EXT]
+    role_scope: ANY
+    cost_class: MEDIUM
+    validation_status: COMPATIBLE
+    was: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: nueva"
+  Q-NET-LISTENER-LOG-SUMMARY-001:
+    file: queries/network/Q-NET-LISTENER-LOG-SUMMARY-001.md
+    variants:
+      - {variant_id: Q-NET-LISTENER-LOG-SUMMARY-001-V1, label: diag_alert_ext_12_2plus, min: "12.2", max: "23.0", container_scope: ANY_CONTAINER}
+    required_views: [V$DIAG_ALERT_EXT]
+    role_scope: ANY
+    cost_class: MEDIUM
+    validation_status: COMPATIBLE
+    was: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: nueva"
+  Q-NET-LISTENER-NETWORK-001:
+    file: queries/network/Q-NET-LISTENER-NETWORK-001.md
+    variants:
+      - {variant_id: Q-NET-LISTENER-NETWORK-001-V1, label: listener_network_11_2plus, min: "11.2", max: "23.0", container_scope: ANY_CONTAINER}
+    required_views: [V$LISTENER_NETWORK]
+    role_scope: ANY
+    cost_class: LOW
+    validation_status: COMPATIBLE
+    was: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: nueva"
+  Q-OS-OSSTAT-001:
+    file: queries/os/Q-OS-OSSTAT-001.md
+    variants:
+      - {variant_id: Q-OS-OSSTAT-001-V1, label: all_versions, min: "10.2", max: "23.0", container_scope: ANY_CONTAINER}
+    required_views: [V$OSSTAT]
+    role_scope: ANY
+    cost_class: LOW
+    validation_status: COMPATIBLE
+    was: "CHG-ESTACK-E-OS-ALERT-LISTENER-001: nueva"
 
 notes: >
   "implicit_full_range" significa: la query no requirió split porque su SQL, verificado contra

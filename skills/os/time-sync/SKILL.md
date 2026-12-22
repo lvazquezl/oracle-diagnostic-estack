@@ -37,7 +37,7 @@ desync severo).
 
 # Optional evidence
 
-Ninguna.
+- Ruta humana (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): en un target real el gateway no ejecuta comandos de SO; si el dato hace falta, el orquestador pide al DBA el script certificado `os.get_time_sync_status` (`python -m human_evidence request --os-collector os.get_time_sync_status --platform linux|windows --target <alias> --scope <id>`), y la evidencia `EVD-HR-*` llega como `HUMAN_REPORTED` (techo `PROBABLE_CAUSE`). Ver [docs/E_OS_ALERT_LISTENER.md](../../../docs/E_OS_ALERT_LISTENER.md). En Windows el offset no se lee (vacío) y `synchronized` sale del leap indicator de `w32tm /query /status`.
 
 # Read-only operations
 

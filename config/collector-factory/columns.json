@@ -3186,6 +3186,96 @@
    "max": 1000000000000000,
    "policy": "KEEP",
    "example": 524288000
+  },
+  "error_code": {
+   "type": "oracle_term",
+   "policy": "KEEP",
+   "example": "ORA-00060"
+  },
+  "messages_24h": {
+   "type": "integer",
+   "min": 0,
+   "max": 100000000,
+   "policy": "KEEP",
+   "example": 3
+  },
+  "messages_7d": {
+   "type": "integer",
+   "min": 0,
+   "max": 1000000000,
+   "policy": "KEEP",
+   "example": 12
+  },
+  "listener_type": {
+   "type": "enum",
+   "policy": "KEEP",
+   "values": [
+    "LOCAL_LISTENER",
+    "REMOTE_LISTENER",
+    "SERVICE_NAME",
+    "OTHER"
+   ],
+   "example": "LOCAL_LISTENER"
+  },
+  "protocol": {
+   "type": "enum",
+   "policy": "KEEP",
+   "values": [
+    "TCP",
+    "TCPS",
+    "IPC",
+    "NONE",
+    "OTHER"
+   ],
+   "example": "TCP"
+  },
+  "entries": {
+   "type": "integer",
+   "min": 0,
+   "max": 100000,
+   "policy": "KEEP",
+   "example": 1
+  },
+  "stat_name": {
+   "type": "enum",
+   "policy": "KEEP",
+   "values": [
+    "NUM_CPUS",
+    "NUM_CPU_CORES",
+    "NUM_CPU_SOCKETS",
+    "NUM_LCPUS",
+    "NUM_VCPUS",
+    "PHYSICAL_MEMORY_BYTES",
+    "FREE_MEMORY_BYTES",
+    "INACTIVE_MEMORY_BYTES",
+    "SWAP_FREE_BYTES",
+    "LOAD",
+    "BUSY_TIME",
+    "IDLE_TIME",
+    "IOWAIT_TIME",
+    "SYS_TIME",
+    "USER_TIME",
+    "RSRC_MGR_CPU_WAIT_TIME",
+    "VM_IN_BYTES",
+    "VM_OUT_BYTES"
+   ],
+   "example": "NUM_CPUS"
+  },
+  "cumulative": {
+   "type": "enum",
+   "policy": "KEEP",
+   "values": [
+    "YES",
+    "NO"
+   ],
+   "example": "NO"
+  },
+  "stat_value": {
+   "type": "number",
+   "min": 0,
+   "max": 1e+18,
+   "policy": "KEEP",
+   "example": 4
   }
  }
 }

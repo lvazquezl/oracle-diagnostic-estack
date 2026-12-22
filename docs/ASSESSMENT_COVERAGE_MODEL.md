@@ -31,6 +31,11 @@ Cada dominio se compone de ítems. Cada ítem lista los collectors certificados 
 - `NOT_APPLICABLE`: su condición de topología no se cumple, o el gateway declara `NOT_APPLICABLE` todos sus collectors.
 - `MISSING`: cualquier otro caso: no se ejecutó, falló, no está habilitado, falta un privilegio, licencia sin confirmar, no existe un collector certificado (`gap`) o falta el adaptador. El motivo dice cuál y cómo obtenerlo.
 
+**Ruta humana y fuente no visible** (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`, [docs/E_OS_ALERT_LISTENER.md](E_OS_ALERT_LISTENER.md)):
+- `HUMAN_REPORTED`: evidencia `EVD-HR-*` de la ruta humana, sea la query certificada que corrió el DBA o un script de SO certificado. Cuenta como obtenida; el ítem la lista en `human_reported` y la tabla la marca "reportado por humano" (techo `PROBABLE_CAUSE`).
+- `NOT_VISIBLE`: el gateway respondió, pero la evidencia dice que la fuente no se ve por SQL (la fila `ALL` de un resumen de alert log o de log del listener vale 0). No cuenta como obtenida.
+- `manual_fallback` en un ítem nombra los collectors semánticos de SO con script certificado en `config/os-scripts.json`. Si el ítem queda `MISSING`, el resultado trae `manual_request` (collector y plataformas) y el motivo dice qué script pedir al DBA. Un ítem sin collectors debe tener `gap` o `manual_fallback`.
+
 **Una topología desconocida nunca se asume.** Si el ítem depende de un flag (`cdb`, `rac`, `asm`, `dataguard`, `standby`) que no se observó, queda `MISSING`, no `NOT_APPLICABLE`.
 
 ## Categorías de exclusión
@@ -55,11 +60,11 @@ P20 verifica que ninguna exclusión tenga `gap`.
 
 ## Dominios
 
-28 dominios y 127 ítems: los 26 de `ANA-20261020-001` (A–Z), "Red visible desde la base" (`NET`) y "Sistema operativo" (`OS`). Cada collector del catálogo tiene al menos un ítem, salvo las sondas `Q-DICT-VERIFY-*`, que verifican el diccionario y no son evidencia de un dominio. P20 exige las dos cosas.
+28 dominios y 131 ítems (127 hasta el lote E, que agregó W6, NET5, NET6 y OS5): los 26 de `ANA-20261020-001` (A–Z), "Red visible desde la base" (`NET`) y "Sistema operativo" (`OS`). Cada collector del catálogo tiene al menos un ítem (en `collectors` o en `manual_fallback`), salvo las sondas `Q-DICT-VERIFY-*`, que verifican el diccionario y no son evidencia de un dominio. P20 exige las dos cosas.
 
 ## Cómo se usa
 
-1. El orquestador arma las observaciones del assessment: el estado de cada collector en el gateway (`OBSERVED`, `DEGRADED`, `FAILED` o su `capability_status`), la topología observada en el discovery y el `license_status` del target.
+1. El orquestador arma las observaciones del assessment: el estado de cada collector en el gateway (`OBSERVED`, `DEGRADED`, `NOT_VISIBLE`, `FAILED` o su `capability_status`), `HUMAN_REPORTED` para la evidencia de la ruta humana, la topología observada en el discovery y el `license_status` del target.
 2. `python3 -m scripts.assessment_coverage.evaluate --observations obs.json --format md` entrega la tabla. `--format json` entrega el detalle por ítem con `model_sha256`.
 3. La revisión de especialistas puede bajar un estado, con `review_note`.
    - El evaluador no juzga el contenido. Cero filas cuentan como obtenidas, porque "ninguna sesión bloqueada" es un dato.

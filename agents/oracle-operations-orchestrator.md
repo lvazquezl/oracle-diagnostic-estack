@@ -88,6 +88,7 @@ filter_metrics:                 # Foundation Hardening — ver docs/CONTRACTS.md
 - No solicita evidencia directamente; delega a especialistas que usan `queries/`.
 - Mantiene el cache de discovery/evidencia por sesión y target para evitar recolección duplicada.
 - **Sin collector para el dato** (`CHG-ESTACK-HUMAN-EVIDENCE-001`): si un especialista necesita una query certificada que el gateway no tiene habilitada para el target, el orquestador emite una solicitud de evidencia (`python -m human_evidence request --query <Q-ID> --target <alias> --version <familia> --scope <ANA-/INC-/SES-id>`) y entrega al DBA el script `evidence/requests/ER-*.sql`. Tras `ingest`, trabaja sólo con `evidence/sanitized/EVD-HR-*.json` (`HUMAN_REPORTED`, techo `PROBABLE_CAUSE`). Nunca pide al DBA SQL fuera de `queries/` ni lee `evidence/inbox` o `evidence/raw`. Ver [docs/HUMAN_EVIDENCE.md](../docs/HUMAN_EVIDENCE.md).
+- **Dato que sólo existe en el SO o que SQL no ve** (`CHG-ESTACK-E-OS-ALERT-LISTENER-001`): el orquestador pide al DBA un script de SO certificado (`python -m human_evidence request --os-collector <os.*> --platform linux|windows --target <alias> --scope <id>`; catálogo en `config/os-scripts.json`, que dice con qué usuario se corre, nunca root). El DBA lo ejecuta, guarda el CSV y lo ingiere; el agente usa sólo `EVD-HR-*` (`HUMAN_REPORTED`). Ver [docs/E_OS_ALERT_LISTENER.md](../docs/E_OS_ALERT_LISTENER.md).
 
 # Collaboration/delegation rules
 
