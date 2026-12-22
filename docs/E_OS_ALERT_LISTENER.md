@@ -97,7 +97,7 @@ Reglas:
 | TEST | P21 (`tests/test_os_human_scripts.sh`) 11/11:<br>• el SQL nunca selecciona texto ni direcciones;<br>• `UNSUPPORTED` fuera de rango;<br>• registro y guard;<br>• encabezados iguales al spec;<br>• solicitud;<br>• ingesta con forma, rango y UTF-16;<br>• rutas cruzadas rechazadas;<br>• los scripts de Linux con `/proc`, `ORACLE_BASE`, `pgrep`, `ps` y `lsnrctl` sintéticos, incluido "no visible".<br>P20 14/14 (`HUMAN_REPORTED`, `NOT_VISIBLE`, `manual_request`, cargador). P17 y P18 en verde |
 | SECURITY | El guard rechaza 39 mutaciones en las pruebas: 20 de shell, 18 de PowerShell y un script demasiado grande |
 | LAB | `lab-ol8-19c` (ver abajo): 113 collectors por SQL, 112 `OK` y 1 `DEGRADED` conocido; 10 validaciones en campo nuevas. Los 6 scripts de Linux, corridos por el DBA e ingeridos sin valores descartados, quedan `LAB_VALIDATED` |
-| REGRESSION | Pendiente |
+| REGRESSION | 977/977 en macOS con bash 5.3 sobre `cb92652`, después de las correcciones del lab. La primera corrida (974/977) detectó que el registro de readiness compara `privileges_required` literalmente; se corrigió en `cb92652` |
 | HUMAN REVIEW | Pendiente |
 
 ## Validación en el lab
