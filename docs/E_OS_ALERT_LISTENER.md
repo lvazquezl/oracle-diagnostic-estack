@@ -96,6 +96,35 @@ Reglas:
 |---|---|
 | TEST | P21 (`tests/test_os_human_scripts.sh`) 11/11:<br>• el SQL nunca selecciona texto ni direcciones;<br>• `UNSUPPORTED` fuera de rango;<br>• registro y guard;<br>• encabezados iguales al spec;<br>• solicitud;<br>• ingesta con forma, rango y UTF-16;<br>• rutas cruzadas rechazadas;<br>• los scripts de Linux con `/proc`, `ORACLE_BASE`, `pgrep`, `ps` y `lsnrctl` sintéticos, incluido "no visible".<br>P20 14/14 (`HUMAN_REPORTED`, `NOT_VISIBLE`, `manual_request`, cargador). P17 y P18 en verde |
 | SECURITY | El guard rechaza 39 mutaciones en las pruebas: 20 de shell, 18 de PowerShell y un script demasiado grande |
-| LAB | Pendiente: consultas SQL por el gateway y scripts de Linux corridos por el DBA en el host del lab |
+| LAB | SQL validado en `lab-ol8-19c` (ver abajo): 113 collectors, 112 `OK` y 1 `DEGRADED` conocido; 10 validaciones en campo nuevas. Scripts de Linux: pendientes de la ejecución del DBA |
 | REGRESSION | Pendiente |
 | HUMAN REVIEW | Pendiente |
+
+## Validación en el lab
+
+`lab-ol8-19c`, contexto `LAB-OL8-19C-CDBROOT-ASM` (19.32, `CDB$ROOT`, ASM), 2026-11-17 y 2026-12-22, con la cuenta de diagnóstico `C##ESTACK_DIAG`. Todas las respuestas son `REAL` y `SANITIZED`, sin valores descartados.
+
+**Tres defectos encontrados en el lab y corregidos:**
+1. **ORA-00904 `"A"."ADR_HOME"`.** En 19.32 `V$DIAG_ALERT_EXT` no expone `ADR_HOME`. Se retiró el campo `adr_homes` (`fa142f8`). Limitación declarada: si la `diagnostic_dest` aloja otras bases, sus mensajes `rdbms` podrían sumarse.
+2. **ORA-00942 en las dos consultas de log.** `SELECT_CATALOG_ROLE` no cubre `V_$DIAG_ALERT_EXT` en 19.32. El DBA otorgó, como SYSDBA y por decisión propia, `GRANT SELECT ON SYS.V_$DIAG_ALERT_EXT TO C##ESTACK_DIAG CONTAINER=ALL` (2026-12-22). `privileges_required` lo dice. Sin ese grant, el alert log sigue por el script `os.get_alert_log_error_summary`.
+3. **Cero filas en el log del listener.** Oracle no genera el total de `ROLLUP` cuando no hay filas de entrada, así que un log vacío o no visible devolvía 0 filas: justo el error que la fila `ALL` debía evitar. Ahora `ALL` sale de un agregado sin `GROUP BY` unido con `UNION ALL` a los conteos por código (`e617595`). Con log vacío, `ALL` vale 0 y `hours_since_last` queda nulo.
+
+La autorización del lab venció el 2026-12-20 y el DBA la renovó el 2026-12-22 antes de la segunda corrida.
+
+| Collector | Filas | Lo que confirma | Evidencia |
+|---|---|---|---|
+| `Q-ORA-ALERTLOG-SUMMARY-001` | 1 | `ALL`: 9 mensajes en 24 h y en 7 días, el último hace 0.1 h; ningún código `ORA-` en la ventana | `EVR-45982fe57937f86f564b54fd` / `REQ-0b1414100144` |
+| `Q-NET-LISTENER-LOG-SUMMARY-001` | 1 | `ALL` en 0: el log del listener no es visible por SQL (el listener corre desde el home de Grid, con otro ADR). Es `NOT_VISIBLE`, nunca "sin errores"; NET6 queda como gap | `EVR-8263aacace43e56d4cdb4399` / `REQ-8863cb035bbc` |
+| `Q-NET-LISTENER-NETWORK-001` | 2 | `LOCAL_LISTENER` por `TCP` (1) y 3 entradas `SERVICE_NAME`; sin `TCPS` ni `REMOTE_LISTENER` | `EVR-3872f1a1789c2772f12c4ce7` / `REQ-9f573d64def4` |
+| `Q-OS-OSSTAT-001` | 16 | 6 CPUs y núcleos, 1 socket, ~8.6 GB de RAM, swap libre, carga 0.46, paginación acumulada. `NUM_LCPUS` y `NUM_VCPUS` no existen en este host | `EVR-ec65e78603714d89a0a13373` / `REQ-ce85db0fd2b0` |
+| `Q-DICT-VERIFY-001` | 1 | `CHECKED`: todas las vistas y columnas del grupo | `EVR-c512d179bdd54686d46b72ae` / `REQ-074087911f4f` |
+| `Q-DICT-VERIFY-002` | 1 | `CHECKED` | `EVR-1f2f4651d44f6b01ae0940b9` / `REQ-0e1255cf501c` |
+| `Q-DICT-VERIFY-003` | 1 | `CHECKED` | `EVR-cc2d46886c6f069fb3f14809` / `REQ-8e4bd26d285e` |
+| `Q-DICT-VERIFY-004` | 3 | `CHECKED`; `STATS$SYSTEM_EVENT` y `STATS$SNAPSHOT` no existen porque Statspack no está instalado (igual que antes del lote) | `EVR-a6ee3dc484e0c46bc1c7ca84` / `REQ-41edffcc769c` |
+| `Q-DICT-VERIFY-005` | 1 | `CHECKED`, incluida `V$DIAG_ALERT_EXT` | `EVR-aa8099cd98d63e063a66911b` / `REQ-cb974c10982d` |
+| `Q-DICT-VERIFY-006` | 1 | `CHECKED`, incluidas `V$LISTENER_NETWORK` y `V$OSSTAT` | `EVR-1ce60d87a61dd8e4661f3339` / `REQ-1020b191779f` |
+
+**Barrido completo** (2026-12-22, `e617595`): los 113 collectors permitidos al target. 112 `OK`; `Q-ORA-OBJECTS-INVENTORY-001` sale `DEGRADED` por `ROWS_TRUNCATED_TO_LIMIT`, igual que en el lote D. Ninguno queda sin validación en campo.
+
+**Scripts de SO:** pendientes. Las 6 solicitudes de Linux (scope `SES-lab-e-001`) esperan la ejecución del DBA en el host del lab.
+
