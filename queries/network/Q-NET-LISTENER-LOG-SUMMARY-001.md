@@ -13,7 +13,7 @@ container_scope: ANY_CONTAINER
 database_role_scope: ANY
 
 objects_accessed: [V$DIAG_ALERT_EXT]
-privileges_required: [SELECT on V$DIAG_ALERT_EXT]
+privileges_required: [SELECT on V$DIAG_ALERT_EXT (grant explícito sobre SYS.V_$DIAG_ALERT_EXT: SELECT_CATALOG_ROLE no la cubre en 19.32)]
 
 risk_class: R0
 cost_class: MEDIUM
@@ -43,20 +43,27 @@ status: active
 # Statement / procedure (read-only) — Variant V1 (diag_alert_ext_12_2plus, 12.2–23.0: V$DIAG_ALERT_EXT tnslsnr)
 
 ```sql
-SELECT CASE WHEN GROUPING(e.error_code) = 1 THEN 'ALL' ELSE e.error_code END AS error_code,
-       SUM(CASE WHEN e.age_hours <= 24 THEN 1 ELSE 0 END) AS messages_24h,
+WITH e AS (SELECT d.error_code,
+                  EXTRACT(DAY FROM d.age) * 24 + EXTRACT(HOUR FROM d.age) + EXTRACT(MINUTE FROM d.age) / 60 AS age_hours
+           FROM  (SELECT REGEXP_SUBSTR(a.message_text, 'TNS-[0-9]{5}') AS error_code,
+                         SYSTIMESTAMP - a.originating_timestamp AS age
+                  FROM   v$diag_alert_ext a
+                  WHERE  a.component_id = 'tnslsnr'
+                  AND    a.originating_timestamp > SYSTIMESTAMP - INTERVAL '7' DAY) d)
+SELECT 'ALL' AS error_code,
+       NVL(SUM(CASE WHEN e.age_hours <= 24 THEN 1 ELSE 0 END), 0) AS messages_24h,
        COUNT(*) AS messages_7d,
        ROUND(MIN(e.age_hours), 1) AS hours_since_last
-FROM  (SELECT d.error_code,
-              EXTRACT(DAY FROM d.age) * 24 + EXTRACT(HOUR FROM d.age) + EXTRACT(MINUTE FROM d.age) / 60 AS age_hours
-       FROM  (SELECT REGEXP_SUBSTR(a.message_text, 'TNS-[0-9]{5}') AS error_code,
-                     SYSTIMESTAMP - a.originating_timestamp AS age
-              FROM   v$diag_alert_ext a
-              WHERE  a.component_id = 'tnslsnr'
-              AND    a.originating_timestamp > SYSTIMESTAMP - INTERVAL '7' DAY) d) e
-GROUP  BY ROLLUP (e.error_code)
-HAVING GROUPING(e.error_code) = 1 OR e.error_code IS NOT NULL
-ORDER  BY GROUPING(e.error_code) DESC, COUNT(*) DESC, 1
+FROM   e
+UNION ALL
+SELECT e.error_code,
+       SUM(CASE WHEN e.age_hours <= 24 THEN 1 ELSE 0 END),
+       COUNT(*),
+       ROUND(MIN(e.age_hours), 1)
+FROM   e
+WHERE  e.error_code IS NOT NULL
+GROUP  BY e.error_code
+ORDER  BY 3 DESC, 1
 ```
 
 # Notes by version
@@ -85,4 +92,4 @@ Sólo sale el primer código `TNS-NNNNN` de cada mensaje y conteos. El texto del
 
 # Evolution via `/change query`
 
-1.0.0 CHG-ESTACK-E-OS-ALERT-LISTENER-001: creación; en el lab se retiró `ADR_HOME` (ORA-00904 en 19.32) (lote E, listener por SQL).
+1.0.0 CHG-ESTACK-E-OS-ALERT-LISTENER-001: creación; en el lab se retiró `ADR_HOME` (ORA-00904 en 19.32) y la fila `ALL` pasó de `ROLLUP` a un agregado sin `GROUP BY`, porque Oracle no genera el total de `ROLLUP` sobre cero filas y el log vacío devolvía 0 filas (lote E, listener por SQL).
